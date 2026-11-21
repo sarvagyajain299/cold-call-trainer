@@ -6,6 +6,9 @@ export const presetInput = z.object({
   price: z.string().trim().max(200).default(""),
   idealCustomer: z.string().trim().max(1000).default(""),
   callGoal: z.string().trim().min(3, "What should the call achieve?").max(300),
+  callerName: z.string().trim().max(80).default(""),
+  company: z.string().trim().max(120).default(""),
+  facts: z.string().trim().max(3000).default(""),
 });
 
 export const prospectTypeInput = z.object({

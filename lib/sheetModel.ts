@@ -124,18 +124,118 @@ export function objectionReplies(sheet: Section[]): { they: string; you: string 
   });
 }
 
-// Said live on the call, so they are not blanks to fill in beforehand.
-const LIVE_FILL = new Set(["name", "day and time"]);
+// Said live on the call, or filled from the lead card, so they are not blanks to fill in beforehand.
+const LIVE_FILL = new Set(["name", "business", "day and time"]);
 
 /** The brackets in the script that still need a real fact. */
-export function scriptBlanks(sheet: Section[]): string[] {
+export function scriptBlanks(sheet: Section[], me?: Caller | null): string[] {
   const out = new Set<string>();
+  const known = new Set<string>([...(me?.callerName?.trim() ? ME_NAME : []), ...(me?.company?.trim() ? ME_COMPANY : [])]);
   for (const s of scriptSteps(sheet)) {
     for (const l of s.lines) {
       for (const m of l.matchAll(/\[([^\]]+)\]/g)) {
-        if (!LIVE_FILL.has(m[1].trim().toLowerCase())) out.add(m[1].trim());
+        const k = m[1].trim().toLowerCase();
+        if (!LIVE_FILL.has(k) && !known.has(k)) out.add(m[1].trim());
       }
     }
   }
+  return [...out];
+}
+
+
+/** The script template each project starts with, to tell an untouched step from one the user wrote. */
+export function defaultLines(id: string): string[] {
+  return [...(DEFAULTS[id as SectionId] ?? [])];
+}
+
+const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x.trim() === b[i]?.trim());
+
+/** Did the user change this section since the AI (or the template) last wrote it? */
+export function isEdited(id: string, lines: string[], base: Record<string, string[]>): boolean {
+  if (base[id]) return !same(lines, base[id]);
+  if (lines.length === 0) return false;
+  if (isScriptSection(id)) return !same(lines, defaultLines(id));
+  // Written before edit tracking existed: assume it is the user's, so the default keeps it.
+  return true;
+}
+
+export type ProposalRow = {
+  id: string;
+  title: string;
+  current: string[];
+  proposed: string[];
+  edited: boolean;
+  /** Numbers or promises in the new text that the project's facts do not back. */
+  flags: string[];
+};
+
+export type Proposal = { kind: "script" | "backup"; rows: ProposalRow[] };
+
+export function buildProposal(
+  kind: Proposal["kind"],
+  sheet: Section[],
+  base: Record<string, string[]>,
+  proposed: Record<string, string[]>,
+  flag: (lines: string[]) => string[] = () => [],
+): Proposal {
+  const rows = sheet
+    .filter((s) => s.id in proposed)
+    .map((s) => ({ id: s.id, title: s.title, current: s.lines, proposed: proposed[s.id], edited: isEdited(s.id, s.lines, base), flags: flag(proposed[s.id]) }));
+  return { kind, rows };
+}
+
+/** Default choice per row: keep the user's own edits, take the new text everywhere else. Unchanged rows need no choice. */
+export function defaultChoices(p: Proposal): Record<string, "mine" | "new"> {
+  return Object.fromEntries(p.rows.map((r) => [r.id, r.edited ? "mine" : "new"]));
+}
+
+/** Applies the user's choices. `base` becomes the AI's new text for every proposed section, kept or not. */
+export function applyChoices(
+  sheet: Section[],
+  base: Record<string, string[]>,
+  p: Proposal,
+  choices: Record<string, "mine" | "new">,
+): { sections: Section[]; base: Record<string, string[]> } {
+  const byId = new Map(p.rows.map((r) => [r.id, r]));
+  const sections = sheet.map((s) => {
+    const r = byId.get(s.id);
+    return r && choices[s.id] !== "mine" ? { ...s, lines: r.proposed } : s;
+  });
+  const nextBase = { ...base };
+  for (const r of p.rows) nextBase[r.id] = r.proposed;
+  return { sections, base: nextBase };
+}
+
+const LEGAL = /[\s,]+(?:l\.?l\.?c\.?|fz-?llc|fzco|fze|ltd\.?|limited|inc\.?|co\.?|pvt\.?|llp|plc|gmbh|services)+$/i;
+
+/** "Spotless Shield Pest Control Services LLC" → "Spotless Shield Pest Control": what you would say on the phone. */
+export function spokenBusiness(name: string): string {
+  let out = name.trim();
+  for (let i = 0; i < 3 && LEGAL.test(out); i++) out = out.replace(LEGAL, "").trim();
+  return out || name.trim();
+}
+
+/** Fills [Name] and [Business] from the lead card. Unknown values keep their brackets. */
+export type Caller = { callerName?: string | null; company?: string | null };
+const ME_NAME = ["you", "your name", "me", "my name"];
+const ME_COMPANY = ["company", "your company", "my company"];
+const bracket = (names: string[]) => new RegExp(`\\[(?:${names.join("|")})\\]`, "gi");
+
+/** Fills [Name] and [Business] from the lead card, and [You] and [Company] from the project. Unknown values keep their brackets. */
+export function fillScript(text: string, lead: { name?: string | null; businessName?: string | null } | null, me?: Caller | null): string {
+  let out = text;
+  if (me?.callerName?.trim()) out = out.replace(bracket(ME_NAME), me.callerName.trim());
+  if (me?.company?.trim()) out = out.replace(bracket(ME_COMPANY), me.company.trim());
+  if (!lead) return out;
+  const first = lead.name?.trim().split(/\s+/)[0];
+  if (first) out = out.replace(/\[name\]/gi, first);
+  if (lead.businessName?.trim()) out = out.replace(/\[business(?: name)?\]/gi, spokenBusiness(lead.businessName));
+  return out;
+}
+
+/** Brackets other than the ones filled live: the AI should never leave these. */
+export function strayBrackets(lines: string[]): string[] {
+  const out = new Set<string>();
+  for (const l of lines) for (const m of l.matchAll(/\[([^\]]+)\]/g)) if (!LIVE_FILL.has(m[1].trim().toLowerCase())) out.add(m[0]);
   return [...out];
 }

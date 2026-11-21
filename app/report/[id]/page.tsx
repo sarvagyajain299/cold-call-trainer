@@ -7,7 +7,9 @@ import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
 import { usageForSession } from "@/lib/usage";
-import { getSheet } from "@/lib/sheetData";
+import { getAnswerBank, getSheet } from "@/lib/sheetData";
+import { newFromCall } from "@/lib/answerBank";
+import { NewAnswers } from "@/components/NewAnswers";
 import { personaKey } from "@/lib/people";
 import { buildComparison, findPrevious, type Comparison } from "@/lib/compare";
 import { GenerateReport } from "@/components/GenerateReport";
@@ -45,8 +47,11 @@ async function Loaded({ params }: { params: Promise<{ id: string }> }) {
         prevPresetId: prev.presetId,
       });
     }
+    const sheet = getSheet(session.presetId);
+    const fresh = newFromCall(getAnswerBank(session.presetId, sheet), session.id, sheet.overlay);
     return (
       <>
+        <NewAnswers presetId={session.presetId} entries={fresh} />
         <ReportView
           sessionId={session.id}
           projectName={preset?.name ?? ""}
@@ -54,7 +59,7 @@ async function Loaded({ params }: { params: Promise<{ id: string }> }) {
           report={report}
           comparison={comparison}
           presetId={session.presetId}
-          savedLines={getSheet(session.presetId).sections.find((x) => x.id === "notes")?.lines ?? []}
+          savedLines={sheet.sections.find((x) => x.id === "notes")?.lines ?? []}
           sheetShown={session.sheetShown === null ? null : session.sheetShown === 1}
           lessons={lessonsForSession(session.id).map((l) => ({ ord: l.ord, status: l.status, bestScore: l.bestScore }))}
         />

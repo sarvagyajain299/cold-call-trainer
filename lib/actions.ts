@@ -23,6 +23,17 @@ export async function createPreset(_prev: FormState, formData: FormData): Promis
   redirect("/");
 }
 
+/** Edits an existing project. Calls already made keep the persona they had. */
+export async function updatePreset(presetId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = presetInput.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const res = db.update(presets).set(parsed.data).where(eq(presets.id, presetId)).run();
+  if (res.changes === 0) return { error: "Project not found" };
+  revalidatePath(`/projects/${presetId}`);
+  revalidatePath(`/cheatsheet/${presetId}`);
+  redirect(`/projects/${presetId}`);
+}
+
 // Starts a fresh call against the same prospect: same person, mood and situation, so you can try again.
 // The persona is copied, so no new one is generated and nothing is spent on Anthropic.
 function copySession(sourceId: string, extra: { cueCard?: string } = {}): string {

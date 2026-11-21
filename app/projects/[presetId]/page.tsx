@@ -42,7 +42,7 @@ async function Loaded({ params }: { params: Promise<{ presetId: string }> }) {
     rows.length,
     calls.flatMap(({ s, report }) => (report ? [{ createdAt: s.createdAt, rating: report.analysis.overallRating, focus: report.analysis.focusNextCall }] : [])),
   );
-  const blanks = scriptBlanks(getSheet(presetId).sections);
+  const blanks = scriptBlanks(getSheet(presetId).sections, preset);
   const types = db.select().from(prospectTypes).where(eq(prospectTypes.presetId, presetId)).orderBy(asc(prospectTypes.createdAt)).all();
 
   return (
@@ -59,6 +59,9 @@ async function Loaded({ params }: { params: Promise<{ presetId: string }> }) {
           <Link href={`/cheatsheet/${preset.id}`} className="rounded-full border px-4 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900">
             Script &amp; cheat sheet
           </Link>
+          <Link href={`/projects/${preset.id}/edit`} className="rounded-full border px-4 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900">
+            Edit project
+          </Link>
         </div>
       </header>
 
@@ -68,10 +71,15 @@ async function Loaded({ params }: { params: Promise<{ presetId: string }> }) {
           <div className="sm:col-span-2">
             <Fact label="Offer" value={preset.offer} />
           </div>
+          <Fact label="Calling as" value={[preset.callerName, preset.company].filter(Boolean).join(", from ")} />
           <Fact label="Price" value={preset.price} />
           <Fact label="Goal of the call" value={preset.callGoal} />
           <div className="sm:col-span-2">
             <Fact label="Ideal customer" value={preset.idealCustomer} />
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-zinc-500">Facts you can promise</dt>
+            <dd className="whitespace-pre-wrap text-sm">{preset.facts || "Not set. Add renewal cost, cost of changes, delivery time, so the script and answers can use them."}</dd>
           </div>
         </dl>
       </section>

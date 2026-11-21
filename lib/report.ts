@@ -207,8 +207,10 @@ function buildContext(input: ReportInput): string {
 Project: ${preset.name}
 Offer: ${preset.offer}
 Price: ${preset.price || "not specified"}
+Facts the trainee can promise: ${preset.facts || "none given"}
 Ideal customer: ${preset.idealCustomer || "not specified"}
 Goal of the call: ${preset.callGoal}
+In every better line or better response, use only prices, terms and promises from the offer, price and facts above. If the trainee needed a fact that is not there, say what to find out (e.g. "give one fixed renewal price") instead of inventing a number or policy.
 
 # What the trainee knew about the prospect before calling
 ${input.profile}

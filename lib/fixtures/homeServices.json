@@ -1,0 +1,682 @@
+{
+ "preset": {
+  "offer": "I build a professional website for home service businesses in Dubai (cleaning, pest control, movers, repairs) so they have a proper presence online, not just a Google Maps pin.\n\nWhat it does for the business:\n- Looks established. Before booking a mover or a pest control company, customers look you up. A real website makes a small business look as trustworthy as the big companies.\n- Shows off your reputation. Your 5-star Google reviews, services, areas covered and photos, all in one place.\n- Gives you a link to share. One link to send on WhatsApp, print on your van or put on your Instagram, instead of \"search us on Google Maps\".\n- Makes it easy to contact you. A WhatsApp button on every page, so a visitor can message you in one tap.\n- Can help people find you on Google. Set up so Google understands your services and areas.\n\nI have already made a free preview of your site with your name and reviews.",
+  "price": "1000 AED one-time, including domain and hosting for year 1"
+ },
+ "calls": [
+  {
+   "sessionId": "59081054-6957-4e16-ab2c-97d317431f17",
+   "createdAt": 1795133723382,
+   "personaName": "Rajesh Nair",
+   "analysis": {
+    "objections": [
+     {
+      "timeSecs": 49,
+      "quote": "My customers are coming from Google Maps and WhatsApp mostly, so website, who is looking these days?",
+      "realObjection": true,
+      "howHandled": "Ignored the point and pitched 'digital presence' and 'trust' in generic terms.",
+      "score": 2,
+      "betterResponse": "That makes sense, most of your work comes from repeat customers and Google. Where it usually matters is building management companies and facility managers. Do any of them ever ask for a company profile before adding you as a vendor?",
+      "oneLine": "He doubted websites matter; you answered with jargon instead of his world.",
+      "tag": "jargon"
+     },
+     {
+      "timeSecs": 80,
+      "quote": "My Google listing is already four point nine stars, so trust is not my problem.",
+      "realObjection": true,
+      "howHandled": "Skipped it and went straight to price. The price and free preview were good, but his pride in his reviews was never used.",
+      "score": 3,
+      "betterResponse": "4.9 is excellent, and that's exactly why I built the preview: your reviews are front and centre. The site doesn't replace Google. It gives you one link to show those stars to people who never open Maps. Is it okay if I send it so you can see?",
+      "oneLine": "His 4.9 stars were a hook to use, not a point to skip.",
+      "tag": "missed_buying_signal"
+     },
+     {
+      "timeSecs": 111,
+      "quote": "And that one thousand, is it one time only, or after one year you will ask me again for renewal?",
+      "realObjection": true,
+      "howHandled": "Said one-time twice, then gave a vague 'negligible, we can figure out'. After he pushed, gave 40, then 30, then 60 dirhams.",
+      "score": 4,
+      "betterResponse": "One-time 1,000 dirhams, including domain and hosting for year one. From year two it's about 60 dirhams a year, nothing more. Does that sound fair?",
+      "oneLine": "Renewal fear; you got there eventually, but only after he pushed twice.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 154,
+      "quote": "I don't like surprises, I had one already.",
+      "realObjection": true,
+      "howHandled": "Replied 'I'm sorry that you, uh, are confused', which put the blame on him. The past scam was never acknowledged.",
+      "score": 3,
+      "betterResponse": "Sounds like someone took your money before and disappeared. That's exactly why there's nothing to pay to see the preview, and you pay only once it's live and you're happy. Fair?",
+      "oneLine": "He hinted he'd been scammed; you blamed his confusion instead of reassuring him.",
+      "tag": "no_proof"
+     },
+     {
+      "timeSecs": 199,
+      "quote": "Now another thing, who will update it? I don't have time for computer work, I am running between villas all day.",
+      "realObjection": true,
+      "howHandled": "Offered a 'recurring yearly contract' with no retainer and ended with a question. That was good form, but the wrong answer.",
+      "score": 4,
+      "betterResponse": "You won't have to touch it. Your reviews and services are already in it, and any change, you just WhatsApp me. Would that work for you?",
+      "oneLine": "He feared extra work; you offered a contract instead of 'zero effort'.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 262,
+      "quote": "I cannot promise anything, Frankie, I am in the middle of a job, but I will have a look.",
+      "realObjection": false,
+      "howHandled": "The prospect ended the call. No follow-up had been set at 256s, so this soft brush-off stands.",
+      "score": 3,
+      "betterResponse": "(Said at 256s, before he left) Perfect. I'll send it to this WhatsApp in ten minutes. I'll call Tuesday at 11 for two minutes to hear what you think, okay?",
+      "oneLine": "Soft 'I'll have a look' left with no follow-up time locked in.",
+      "tag": "vague_ask_no_day_time"
+     }
+    ],
+    "missedSignals": [
+     {
+      "timeSecs": 49,
+      "quote": "it is not exactly by choice, also not exactly by plan",
+      "meaning": "He is not against having a website. He just never got round to it, which is an opening.",
+      "whatToDo": "Mirror it and dig in: 'Not by plan... so if it were easy and you didn't have to do anything, would it be useful?' Then ask where people ask him for a profile or link.",
+      "oneLine": "He admitted no website wasn't a choice; you didn't explore why.",
+      "tag": "missed_buying_signal"
+     },
+     {
+      "timeSecs": 80,
+      "quote": "My Google listing is already four point nine stars",
+      "meaning": "He is proud of his reviews. That pride is the emotional hook for a preview that shows them off.",
+      "whatToDo": "Praise it specifically and connect it: 'That's why the preview puts your 4.9 stars on the front page.'",
+      "oneLine": "His pride in 4.9 stars was the perfect hook, left unused.",
+      "tag": "missed_buying_signal"
+     },
+     {
+      "timeSecs": 111,
+      "quote": "Last time one",
+      "meaning": "He started to tell you he had been scammed before. That is the real trust barrier.",
+      "whatToDo": "Label it: 'Sounds like someone burned you before?' Then reassure him: free preview, pay only after it's live.",
+      "oneLine": "He started describing being scammed; you talked over the moment.",
+      "tag": "missed_buying_signal"
+     },
+     {
+      "timeSecs": 234,
+      "quote": "But what is the charge for one small change, like adding a service or a phone number?",
+      "meaning": "A buyer question. He is picturing owning the site.",
+      "whatToDo": "Answer it directly with a number or 'free for small changes, just WhatsApp me', then lock in the next step.",
+      "oneLine": "He asked a real buying question, and it was never answered.",
+      "tag": "missed_buying_signal"
+     }
+    ],
+    "moments": [
+     {
+      "timeSecs": 9,
+      "speaker": "trainee",
+      "quote": "Hi. Uh, how are you, Rajesh?",
+      "kind": "win",
+      "what": "You used his name, said it correctly, and asked how he was before any business talk.",
+      "why": "In the Gulf, a short personal greeting before business builds rapport. Saying his name back showed you were listening. He answered warmly ('Fine, fine, alhamdulillah'). One small fix: at 3s you asked 'is this Spotless Shield?' when he had just said it, so you were following a script instead of listening.",
+      "betterLine": "",
+      "oneLine": "Warm, relationship-first greeting using his name correctly. Right for the Gulf.",
+      "tag": ""
+     },
+     {
+      "timeSecs": 18,
+      "speaker": "trainee",
+      "quote": "This is, this is Frankie from Focus, and this is a cold call.",
+      "kind": "win",
+      "what": "You openly said it was a cold call.",
+      "why": "He gets three or four scam calls a week. Your honesty disarmed him: 'at least you are saying it is a cold call, that is something.' It bought you the 30 seconds. What it lacked was a reason for the call. Add one line, for example: 'I build websites for pest control companies with great Google reviews.' That line is why reps who give a reason book about twice as often. This turn was also fast (198 wpm), and 'thirty' was hard to catch.",
+      "betterLine": "",
+      "oneLine": "Admitting it was a cold call earned trust and time from a wary owner.",
+      "tag": ""
+     },
+     {
+      "timeSecs": 38,
+      "speaker": "trainee",
+      "quote": "I want to ask that you guys don't have a website. Is that by choice, or you just haven't got into making a website yet?",
+      "kind": "miss",
+      "what": "A good problem-first question, but it dodged what he had just asked: 'What is it about, and what is the cost?' It also opened with a shrinking line ('I, I won't take much of your time').",
+      "why": "He asked two direct questions, and you answered neither. It came out at 217 wpm, your fastest turn, so it sounded rushed. The 'by choice or not yet' question is a strong idea. It just needed a one-sentence answer to him first so he knew why you were asking.",
+      "betterLine": "Short answer: I build websites for pest control companies, it's a one-time 1,000 dirhams, and I've already made you a free preview. Can I ask, is not having a website by choice, or just never got round to it?",
+      "oneLine": "Good discovery question, but you ignored his direct 'what is it and what cost'.",
+      "tag": "no_reason_for_call"
+     },
+     {
+      "timeSecs": 66,
+      "speaker": "trainee",
+      "quote": "a way to increase their digital presence, a way to build more trust with their customers",
+      "kind": "miss",
+      "what": "You answered 'are you selling websites?' with generic marketing language.",
+      "why": "He shot it straight back: 'digital presence, this I hear every week, no offence.' Jargon makes you sound like the SEO people who burned him. A plain yes, plus one concrete benefit tied to his world, would have worked better.",
+      "betterLine": "Yes, simple websites for pest control companies like yours. Mainly so when a building company or facility manager asks for your company profile, you send one proper link instead of a PDF.",
+      "oneLine": "'Digital presence' jargon made you sound like every scam caller he gets.",
+      "tag": "jargon"
+     },
+     {
+      "timeSecs": 98,
+      "speaker": "trainee",
+      "quote": "The website will cost you 1,000 dirhams. And just to be sure, I have actually built a website for you completely for free.",
+      "kind": "win",
+      "what": "You gave a clear price straight away and led with the free preview, then made a natural ask: 'I will send you a preview of this on WhatsApp.'",
+      "why": "This was the best moment of the call. He hates hidden costs, so a straight number built trust. A ready-made, free preview makes looking feel safe. His tone shifted to 'nothing to pay, correct?' and he started asking buyer questions. To make it even stronger, add 'domain and hosting for the first year included' and mention his 4.9 stars being on the site.",
+      "betterLine": "",
+      "oneLine": "Clear price plus free ready-made preview turned skepticism into buyer questions.",
+      "tag": ""
+     },
+     {
+      "timeSecs": 125,
+      "speaker": "trainee",
+      "quote": "But that we can figure out. It will be negligible based on your, um, needs and understandings",
+      "kind": "miss",
+      "what": "He asked for a renewal number, and you gave a vague, rambling answer. You repeated 'The price is one time only' twice, then talked about servers and renting systems.",
+      "why": "He has been burned before, so vagueness sounds like a hidden cost. He said so directly: 'negligible and we can figure out, this is not a number.' This turn was 71 words, and the energy dropped sharply around 150s as you trailed off. Your offer already includes year-1 domain and hosting, which you never mentioned.",
+      "betterLine": "One-time 1,000 dirhams, and that includes domain and hosting for the first year. From year two it's about 60 dirhams a year for domain and hosting, nothing else.",
+      "oneLine": "Vague renewal answer sounded like a hidden cost to a man already burned.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 168,
+      "speaker": "trainee",
+      "quote": "I'm sorry that you, uh, are confused. The money that you will incur is approximately 40 dirhams.",
+      "kind": "miss",
+      "what": "You blamed the prospect ('you are confused') when your own answer had been unclear. You then gave three different figures: 40 dirhams, 30 'bucks', and 60 dirhams.",
+      "why": "'Sorry you are confused' sounds both apologetic and slightly condescending. Changing numbers mid-answer undermines trust. 'Bucks' is American slang that feels odd in Dubai. 'Incur' is stiff. This was also your longest unbroken run (about 28 seconds).",
+      "betterLine": "Fair question, let me give you the exact number: about 60 dirhams a year from year two. That's it.",
+      "oneLine": "Blamed him for confusion and gave three different numbers in one answer.",
+      "tag": "apologetic_language"
+     },
+     {
+      "timeSecs": 168,
+      "speaker": "trainee",
+      "quote": "So 60 dirhams a year for a way for new customers to see what you guys do clearly.",
+      "kind": "win",
+      "what": "You landed on one final number and tied it back to value.",
+      "why": "He replied, 'Okay, sixty dirhams a year, that I can understand, thank you.' A concrete figure plus a reason is what settles a money worry. Lead with this sentence next time instead of ending on it.",
+      "betterLine": "",
+      "oneLine": "Final clear figure tied to value calmed his renewal fear.",
+      "tag": ""
+     },
+     {
+      "timeSecs": 214,
+      "speaker": "trainee",
+      "quote": "we can, uh, go with an option where you have a recurring, um, yearly contract with us",
+      "kind": "miss",
+      "what": "He feared extra work, and you answered by offering a recurring yearly contract.",
+      "why": "He had just told you he hates surprises. Words like 'recurring' and 'contract' raise the very fear you had just calmed. What he really needed to hear was that he has to do nothing: his reviews are already on it, and changes are made by WhatsApp message. You also never answered his follow-up question about the cost of a small change.",
+      "betterLine": "You don't do anything. Your reviews and services are already on it. If you want a change, you send me a WhatsApp and I do it. Small changes like a phone number are free.",
+      "oneLine": "Offered a 'recurring contract' when he only wanted to hear 'zero work for you'.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 256,
+      "speaker": "trainee",
+      "quote": "Yes, that's, that is our policy. We like to help our customers before we take the money.",
+      "kind": "miss",
+      "what": "You agreed to pay-after-live and stopped there. You did not confirm the number, did not answer his small-change question, and set no follow-up.",
+      "why": "He offered the goal himself: send it on WhatsApp. But he says 'send on WhatsApp' to many callers and rarely opens those messages. Without a hook and a set time to talk again, the preview may sit unread. You had about 6 seconds before he left, enough for one line that locked in the next step.",
+      "betterLine": "Yes, pay only after it's live. I'll WhatsApp it to this number in the next ten minutes, with your 4.9 stars on the front page. Can I call you Tuesday around 11 to hear what you think?",
+      "oneLine": "Goal reached by his offer, but no confirmed number or follow-up time.",
+      "tag": "vague_ask_no_day_time"
+     }
+    ]
+   },
+   "transcript": [
+    {
+     "role": "prospect",
+     "text": "Hello, yes, Spotless Shield, tell me?",
+     "t": 0
+    },
+    {
+     "role": "trainee",
+     "text": "Hello, is this Spotless Shield?",
+     "t": 3
+    },
+    {
+     "role": "prospect",
+     "text": "Yes yes, Spotless Shield, Rajesh speaking. ...",
+     "t": 6
+    },
+    {
+     "role": "trainee",
+     "text": "Hi. Uh, how are you, Rajesh?",
+     "t": 9
+    },
+    {
+     "role": "prospect",
+     "text": "Fine, fine, alhamdulillah. Okay okay, who is this calling? And what is it...",
+     "t": 11
+    },
+    {
+     "role": "trainee",
+     "text": "This is, this is Frankie from Focus, and this is a cold call. Do you mind, uh, giving me 30 seconds of your time?",
+     "t": 18
+    },
+    {
+     "role": "prospect",
+     "text": "Okay okay, at least you are saying it is a cold call, that is something. Thirty seconds only, I am on a job site. What is it about, and what is the cost?",
+     "t": 26
+    },
+    {
+     "role": "trainee",
+     "text": "I, I won't take much of your time since you are at work. I want to ask that you guys don't have a website. Is that by choice, or you just haven't got into making a website yet?",
+     "t": 38
+    },
+    {
+     "role": "prospect",
+     "text": "See, actually... it is not exactly by choice, also not exactly by plan. My customers are coming from Google Maps and WhatsApp mostly, so website, who is looking these days? Why, you are selling websites?",
+     "t": 49
+    },
+    {
+     "role": "trainee",
+     "text": "I am selling, uh, business owners, mostly home services companies in Dubai, a way to increase their digital presence, a way to build more trust with their customers, and a website can help with that.",
+     "t": 66
+    },
+    {
+     "role": "prospect",
+     "text": "Okay okay... see, \"digital presence\", this I hear every week, no offence. My Google listing is already four point nine stars, so trust is not my problem. What is the cost, and is it one time or every year?",
+     "t": 80
+    },
+    {
+     "role": "trainee",
+     "text": "The website will cost you 1,000 dirhams. And just to be sure, I have actually built a website for you completely for free. I will send you a preview of this on WhatsApp. If you like it, we can talk more.",
+     "t": 98
+    },
+    {
+     "role": "prospect",
+     "text": "Hmm, okay. So looking at the preview, nothing to pay, correct? And that one thousand, is it one time only, or after one year you will ask me again for renewal? Last time one...",
+     "t": 111
+    },
+    {
+     "role": "trainee",
+     "text": "The price is one time only. The price is one time only. The only thing that you may have to incur the costs are the domain renewal costs. That may be a few dirhams, and the cost to renew the server wherever you run it, so hosting. But that we can figure out. It will be negligible based on your, um, needs and understandings, because you have to rent something to run the system.",
+     "t": 125
+    },
+    {
+     "role": "prospect",
+     "text": "Okay okay, but see, \"negligible\" and \"we can figure out\", this is not a number. After one year, what exactly will I pay, in dirhams? I don't like surprises, I had one already.",
+     "t": 154
+    },
+    {
+     "role": "trainee",
+     "text": "I'm sorry that you, uh, are confused. The money that you will incur is approximately 40 dirhams. It depends on the domain name and the server you choose to host it on. But the most cheapest plan that, that our customers use, if you have a regular domain, it costs around 30 bucks, and hosting also costs around that same money al- approx. So 60 dirhams a year for a way for new customers to see what you guys do clearly.",
+     "t": 168
+    },
+    {
+     "role": "prospect",
+     "text": "Okay, sixty dirhams a year, that I can understand, thank you. Now another thing, who will update it? I don't have time for computer work, I am running between villas all day.",
+     "t": 199
+    },
+    {
+     "role": "trainee",
+     "text": "If we need regular updating for the website, then we can, uh, go with an option where you have a recurring, um, yearly contract with us, where you only pay for what services you ask of us. There is no, um, retainer charge. Would that work?",
+     "t": 214
+    },
+    {
+     "role": "prospect",
+     "text": "Hmm, okay, no retainer, that is fine. But what is the charge for one small change, like adding a service or a phone number? Anyway, you send the preview on WhatsApp, I will look when I am free. And if I like, payment only after it is live, not before, that I am telling you clearly.",
+     "t": 234
+    },
+    {
+     "role": "trainee",
+     "text": "Yes, that's, that is our policy. We like to help our customers before we take the money.",
+     "t": 256
+    },
+    {
+     "role": "prospect",
+     "text": "Okay, good. Then send it on this same number, WhatsApp. I cannot promise anything, Frankie, I am in the middle of a job, but I will have a look. Okay, I have to go now, the technicians are coming out. Thank you.",
+     "t": 262
+    }
+   ],
+   "businessName": "Spotless Shield Pest Control Services LLC"
+  },
+  {
+   "sessionId": "0e060409-066c-4d9b-a0da-c68f74603df2",
+   "createdAt": 1795210741570,
+   "personaName": "Rajesh Nair",
+   "analysis": {
+    "objections": [
+     {
+      "timeSecs": 45,
+      "quote": "See, actually, my customers are coming from Google and WhatsApp only. Website, who is looking these days?",
+      "realObjection": true,
+      "howHandled": "Ignored. You jumped straight to the price question and never explained why a website matters for a business that runs on WhatsApp.",
+      "score": 2,
+      "betterResponse": "That makes sense, most of your work comes from WhatsApp and repeat customers. Where it usually matters is building management companies and facility managers. Do they ever ask you for a company profile before adding you as a vendor?",
+      "oneLine": "Real 'nobody looks at websites' objection was skipped entirely.",
+      "tag": "no_proof"
+     },
+     {
+      "timeSecs": 45,
+      "quote": "And what is the cost, first of all?",
+      "realObjection": true,
+      "howHandled": "Answered directly with 1,000 dirhams and 'only pay if you like it', which was good. But you framed it as 'already built' instead of 'free preview', which made him suspicious.",
+      "score": 5,
+      "betterResponse": "1,000 dirhams, one time, including domain and hosting for the first year. And nothing to pay to see the free preview I've made with your reviews.",
+      "oneLine": "Price stated honestly; 'already built' framing created suspicion.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 71,
+      "quote": "last time also one person took one thousand five hundred dirhams from me for Google work and disappeared after a month. How do I know you are real?",
+      "realObjection": true,
+      "howHandled": "Said you are based in Dubai, which landed well. But you offered to visit his 'store' instead of removing the risk. You never acknowledged the bad experience, never said the preview costs nothing, and never used his real review count as proof.",
+      "score": 4,
+      "betterResponse": "That's terrible, 1,500 gone, I'd be careful too. That's why you pay nothing to look. It's a preview with your 164 reviews on it, and if you like it, you pay only after it's live. Fair?",
+      "oneLine": "Dubai location helped; no empathy, and the risk was not removed.",
+      "tag": "no_proof"
+     },
+     {
+      "timeSecs": 110,
+      "quote": "And tell me one thing, after one year, how much is the renewal?",
+      "realObjection": true,
+      "howHandled": "Gave a hedged answer ('approximately 100... depending on the domain and the server'). He said he did not like that and wanted a clear figure.",
+      "score": 4,
+      "betterResponse": "100 dirhams a year after the first year. Fixed.",
+      "oneLine": "Renewal answer hedged with 'approximately' and 'depending'.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 145,
+      "quote": "And who will update it? I don't have time for all this computer work, I'm already doing job sheets in the van.",
+      "realObjection": true,
+      "howHandled": "Mislabelled him as having 'time on your hands', then introduced a new 200 AED/month retainer. This turned a simple worry into a pricing scare.",
+      "score": 2,
+      "betterResponse": "You won't have to touch it. It shows your Google reviews automatically, and if you want a change, you just WhatsApp me. First year's changes are included.",
+      "oneLine": "Wrong label plus a surprise monthly fee made the worry worse.",
+      "tag": "confusing_phrases"
+     },
+     {
+      "timeSecs": 181,
+      "quote": "Is that compulsory, or only if I want changes? Because earlier you said renewal is only hundred.",
+      "realObjection": true,
+      "howHandled": "Clarified that hosting is separate and the 200 is optional, only for changes. He accepted this. The delivery stumbled, but the answer was right.",
+      "score": 6,
+      "betterResponse": "Only if you want changes. To be clear: 1,000 once, 100 a year for hosting after year one, and anything else only if you ask for it.",
+      "oneLine": "Recovered by clarifying the 200 is optional; prospect accepted.",
+      "tag": "vague_offer"
+     }
+    ],
+    "missedSignals": [
+     {
+      "timeSecs": 110,
+      "quote": "If it is already built, just send me the link and I will look.",
+      "meaning": "This was the goal of the call, handed to you. He gave permission to send the preview.",
+      "whatToDo": "Take the yes immediately and confirm the channel: 'Perfect. I'll send it to this WhatsApp number now, from Frankie at Focus.' Then answer the renewal question in one sentence. Instead, the call carried on and you added confusing pricing that nearly undid the yes.",
+      "oneLine": "He offered the goal at 110s; you didn't lock it in.",
+      "tag": "missed_buying_signal"
+     },
+     {
+      "timeSecs": 145,
+      "quote": "Hmm, hundred dirhams, okay, that is not bad.",
+      "meaning": "He was comfortable with the price. The deal felt affordable to him.",
+      "whatToDo": "Reinforce it and stop adding numbers: 'Exactly, 100 a year, that's it.' Then move to sending the link.",
+      "oneLine": "Price acceptance signal, then new fees were introduced.",
+      "tag": "missed_buying_signal"
+     },
+     {
+      "timeSecs": 145,
+      "quote": "I'm already doing job sheets in the van.",
+      "meaning": "A real pain: he is overloaded with paperwork and has no time for admin. That makes 'needs nothing from you' your strongest point.",
+      "whatToDo": "Label it accurately ('Sounds like your day is full already') and position the site as zero effort: reviews pull in automatically, changes by WhatsApp.",
+      "oneLine": "His paperwork overload was a hook; it was mislabelled instead.",
+      "tag": "missed_buying_signal"
+     },
+     {
+      "timeSecs": 223,
+      "quote": "No payment before I see it, and if I like it, I pay after it is live. Is that fine?",
+      "meaning": "He was mentally trying the deal on. He was close to a real yes if the preview was good.",
+      "whatToDo": "Agree, then secure a specific follow-up: 'Yes, exactly. When will you have five minutes to look? Can I call you Tuesday evening?'",
+      "oneLine": "Near-yes signal; no follow-up time was set to protect it.",
+      "tag": "vague_ask_no_day_time"
+     }
+    ],
+    "moments": [
+     {
+      "timeSecs": 12,
+      "speaker": "trainee",
+      "quote": "Hello, Rajesh. This is a cold call. Do you have 30 seconds?",
+      "kind": "miss",
+      "what": "Two good things: you got his name right and you were openly honest that this was a cold call, which disarmed him a little ('Thirty seconds I can give'). But he had just asked 'Who is calling, please?' and you did not answer. He had to ask again, 'which company?', before you gave your name. You also gave no reason for the call. At 3s you asked for his name before giving yours, at 203 wpm.",
+      "why": "In the Gulf, trust starts with knowing who is on the line. He gets three or four 'Google' scam calls a week. Holding back your name and company while asking for his time sounds like those callers, and it cost you trust before the pitch began.",
+      "betterLine": "Hello Rajesh, good afternoon. My name is Frankie, from Focus here in Dubai. This is a cold call, but a short one. It's about your 164 Google reviews. Can I take thirty seconds?",
+      "oneLine": "Honest 'cold call' line, but he had to ask twice for name and company.",
+      "tag": "rushed_opener"
+     },
+     {
+      "timeSecs": 26,
+      "speaker": "trainee",
+      "quote": "I was looking at your Google reviews. You have excellent reviews. You don't have a website. Is that by choice, or you haven't gotten the chance to build it yet?",
+      "kind": "win",
+      "what": "This was your best line. It is problem-first, it uses your research (his reviews, no website), it is short, and it ends with a fair, non-pushy question that lets him explain himself.",
+      "why": "It sounds like a peer who has looked at his business, not a telemarketer reading a script. Starting with his reviews plays on his pride, which is what warms him up. Next time, use the exact number (164 reviews, 4.9 stars) and then stay silent. Right after the question you said 'Hello?' instead of waiting.",
+      "betterLine": "",
+      "oneLine": "Research-led, problem-first question about his reviews and missing website. Keep this.",
+      "tag": ""
+     },
+     {
+      "timeSecs": 59,
+      "speaker": "trainee",
+      "quote": "The website I've already built for you, and the cost will be 1,000 dirhams.",
+      "kind": "miss",
+      "what": "You answered the price straight away, and 'you only have to pay if you like it' was a strong promise. But you skipped his real objection ('Website, who is looking these days?'). You also called it 'already built' instead of 'a free preview'. To someone who was scammed before, that sounded like you were presenting a bill for work he never ordered.",
+      "why": "His next line was 'How can you build it without asking me?' The words 'already built for you' plus a price made him think he was being cornered. 'Free preview with your name and reviews, nothing to pay to look' would have made it feel like a gift.",
+      "betterLine": "Fair question. Most of your work probably comes from WhatsApp and repeat customers, right? The site is for the people who check you before they trust you, like building managers. I've already made a free preview with your 164 reviews on it, nothing to pay to look. If you ever want it live, it's 1,000 dirhams one time, and you pay only after it's live.",
+      "oneLine": "Gave the price honestly but framed it as 'already built', which triggered suspicion.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 90,
+      "speaker": "trainee",
+      "quote": "I actually am based in Dubai, so if you would like, I can come to your store and we can have a conversation",
+      "kind": "miss",
+      "what": "Saying you are in Dubai helped ('Okay okay, Dubai is good'). But then you offered an in-person meeting at a 'store'. He is a pest control owner who works on site, and you had no idea whether he even had an office. This was 49 words at 173 wpm, your longest run (17s). It also moved you away from the call's goal, which was simply to send the preview.",
+      "why": "Your trust answer should make it easier for him to say yes, not harder. A site visit is a big ask for a wary prospect. What lowers his risk is: nothing to pay, a real review count, and payment after it is live. He then gave you the easy yes himself.",
+      "betterLine": "Very fair, after what happened to you. I'm in Dubai, and there's nothing to pay to look. It's just a preview link with your 164 reviews on it. If you like it, you pay only after it's live. Shall I send it to this WhatsApp number?",
+      "oneLine": "Dubai answer helped; offering a store visit was the wrong-sized ask.",
+      "tag": "unclear_goal"
+     },
+     {
+      "timeSecs": 128,
+      "speaker": "trainee",
+      "quote": "And after that, it's approximately 100 dirhams, depending on the domain and the server you choose to host on.",
+      "kind": "miss",
+      "what": "He asked a simple question: how much is the renewal? You gave a hedged answer ('approximately', 'depending') and technical words ('domain', 'server') that he does not care about. You also said '1,000 bucks', which sounds American and casual in a Dubai dirham conversation.",
+      "why": "Cautious owners hear 'approximately' as 'hidden cost'. He said so: 'I don't like that much, I want a clear figure.' A fixed number said with a falling tone builds trust in one sentence.",
+      "betterLine": "After the first year it's 100 dirhams a year for hosting and domain. Fixed, nothing hidden.",
+      "oneLine": "Vague, technical renewal answer; he wanted one clear fixed number.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 163,
+      "speaker": "trainee",
+      "quote": "I understand, you have time on your hands.",
+      "kind": "miss",
+      "what": "You tried to label his feeling, but you said the opposite. He had just said he has NO time and is doing job sheets in the van. 'Understand' was also one of your least clear words here.",
+      "why": "A wrong label tells the prospect you were not listening. He pushed back with sarcasm: 'Time on my hands? Sitting in a van in Dubai heat.' 'Time on your hands' means having spare time. You probably meant 'a lot on your plate' or 'no time'.",
+      "betterLine": "Sounds like your hands are full already, job sheets in the van. That's exactly why it needs nothing from you. Your reviews pull in automatically, and if you want a change, you just WhatsApp me.",
+      "oneLine": "Mislabelled his feeling: said he had spare time when he had none.",
+      "tag": "confusing_phrases"
+     },
+     {
+      "timeSecs": 163,
+      "speaker": "trainee",
+      "quote": "After that, there will be a retainer for 200 dirhams a month to make any new, new changes.",
+      "kind": "miss",
+      "what": "Out of nowhere you introduced a new 200 AED/month 'retainer', straight after saying 'all updates' were included. He instantly worked out 2,400 a year, more than the website itself, and thought it contradicted the 100 renewal you had just quoted. This is the price confusion you noticed in your own review.",
+      "why": "With a money-cautious prospect, every new number creates suspicion. Before calls, decide your full price story in one line: 1,000 one-time, 100/year hosting, changes optional. Say it the same way every time. 'Retainer' is also jargon to him.",
+      "betterLine": "Year one, all changes are included. After that, hosting is 100 a year. If you ever want a change later, you message me and I quote it. Nothing compulsory.",
+      "oneLine": "Surprise monthly 'retainer' contradicted earlier pricing and alarmed him.",
+      "tag": "vague_offer"
+     },
+     {
+      "timeSecs": 206,
+      "speaker": "trainee",
+      "quote": "the 200 dirhams, is not compulsory. It's in, uh, it's only there if you want to make any changes.",
+      "kind": "win",
+      "what": "You recovered. You separated the hosting cost from the optional changes and said clearly that it is not compulsory. He replied: 'That is clearer now.'",
+      "why": "Calmly fixing a misunderstanding without getting defensive saved the call. The delivery was still messy: this turn had five low-confidence words and a restart ('It's in, uh'). The content, though, did the job.",
+      "betterLine": "",
+      "oneLine": "Clarified that changes are optional; prospect said it was clearer now.",
+      "tag": ""
+     },
+     {
+      "timeSecs": 244,
+      "speaker": "trainee",
+      "quote": "Yes, that is the way we deal with our customers. We make you happy first, and then we take your money.",
+      "kind": "miss",
+      "what": "You agreed to his terms (pay after live), which is right. But 'then we take your money' is an awkward phrase to say to someone who was just telling you about being scammed. You then let him close the call without confirming the WhatsApp number, his name for the preview, or a time to follow up. You spoke this at 254 wpm, the fastest of the call, and your last word was 'Uh,'.",
+      "why": "He says 'send on WhatsApp' to many callers and rarely opens the links. Without a follow-up time, the preview may never be seen. Ten calm seconds to lock the next step would have doubled its chances.",
+      "betterLine": "Exactly. You see it first, you pay only after it's live. I'll WhatsApp it to this number in the next ten minutes, from Frankie at Focus. Can I call you Tuesday evening, after your jobs, to hear what you think?",
+      "oneLine": "Agreed to his terms but rushed out without a follow-up time.",
+      "tag": "vague_ask_no_day_time"
+     }
+    ]
+   },
+   "transcript": [
+    {
+     "role": "prospect",
+     "text": "Hello, yes, Spotless Shield, tell me?",
+     "t": 0
+    },
+    {
+     "role": "trainee",
+     "text": "Hi, Spotless Shield. May I ask who I am talking to?",
+     "t": 3
+    },
+    {
+     "role": "prospect",
+     "text": "Yes, this is Rajesh, I'm the owner. Who is calling, please?",
+     "t": 6
+    },
+    {
+     "role": "trainee",
+     "text": "Hello, Rajesh. This is a cold call. Do you have 30 seconds?",
+     "t": 12
+    },
+    {
+     "role": "prospect",
+     "text": "Okay okay, cold call. Thirty seconds I can give, I'm just sitting in the van now. What is it about, and which company?",
+     "t": 16
+    },
+    {
+     "role": "trainee",
+     "text": "I am Frankie from Focus, and we build websites for home services. I was looking at your Google reviews. You have excellent reviews. You don't have a website. Is that by choice, or you haven't gotten the chance to build it yet? Hello?",
+     "t": 26
+    },
+    {
+     "role": "prospect",
+     "text": "Yes yes, I'm here. See, actually, my customers are coming from Google and WhatsApp only. Website, who is looking these days? And what is the cost, first of all?",
+     "t": 45
+    },
+    {
+     "role": "trainee",
+     "text": "The website I've already built for you, and the cost will be 1,000 dirhams. Uh, you only have to pay if you like it.",
+     "t": 59
+    },
+    {
+     "role": "prospect",
+     "text": "You already built it? How can you build it without asking me? And anyway, last time also one person took one thousand five hundred dirhams from me for Google work and disappeared after a month. How do I know you are real?",
+     "t": 71
+    },
+    {
+     "role": "trainee",
+     "text": "I actually am based in Dubai, so if you would like, I can come to your store and we can have a conversation to see how this will help you improve your dealing with your customers to appear more like an established company rather than anyone else on Google.",
+     "t": 90
+    },
+    {
+     "role": "prospect",
+     "text": "Okay okay, Dubai is good. But see, actually, there is no shop to come to. I'm always on site, like now. If it is already built, just send me the link and I will look. And tell me one thing, after one year, how much is the renewal?",
+     "t": 110
+    },
+    {
+     "role": "trainee",
+     "text": "So, for the first year, the, for the 1,000 bucks, the first year, it includes the first year domain and hosting. And after that, it's approximately 100 dirhams, depending on the domain and the server you choose to host on.",
+     "t": 128
+    },
+    {
+     "role": "prospect",
+     "text": "Hmm, hundred dirhams, okay, that is not bad. But \"approximately\" and \"depending\", I don't like that much, I want a clear figure. And who will update it? I don't have time for all this computer work, I'm already doing job sheets in the van.",
+     "t": 145
+    },
+    {
+     "role": "trainee",
+     "text": "I understand, you have time on your hands. That's why I called to take this work off you. For the first year, everything is included, all updates. After that, there will be a retainer for 200 dirhams a month to make any new, new changes.",
+     "t": 163
+    },
+    {
+     "role": "prospect",
+     "text": "Time on my hands? Sitting in a van in Dubai heat, doing paperwork, okay okay, never mind. But now you say two hundred a month. That is two thousand four hundred a year, more than the website itself. Is that compulsory, or only if I want changes? Because earlier you said renewal is only hundred.",
+     "t": 181
+    },
+    {
+     "role": "trainee",
+     "text": "That renewal for being able to host the website. But to... for the changes, the changes are not like the 200 dirhams, is not compulsory. It's in, uh, it's only there if you want to make any changes.",
+     "t": 206
+    },
+    {
+     "role": "prospect",
+     "text": "Okay, so hundred for hosting, and two hundred only if I ask for changes. That is clearer now. See, I'm not promising anything, but send me the link on WhatsApp and I will look when I'm free. No payment before I see it, and if I like it, I pay after it is live. Is that fine?",
+     "t": 223
+    },
+    {
+     "role": "trainee",
+     "text": "Yes, that is the way we deal with our customers. We make you happy first, and then we take your money.",
+     "t": 244
+    },
+    {
+     "role": "prospect",
+     "text": "Okay okay, good. Send it on WhatsApp, same number you called. I have to go now, the technicians are coming out. Thank you, bye bye.",
+     "t": 250
+    },
+    {
+     "role": "trainee",
+     "text": "Uh,",
+     "t": 260
+    }
+   ],
+   "businessName": "Spotless Shield Pest Control Services LLC"
+  }
+ ],
+ "lessons": [
+  {
+   "sessionId": "59081054-6957-4e16-ab2c-97d317431f17",
+   "createdAt": 1795142465296,
+   "prospectQuestion": "Now another thing, who will update it?",
+   "modelLine": "Nothing needed from you. Your Google reviews show on the site, and any change, you just WhatsApp me.",
+   "cueLabel": "When he asks about costs"
+  },
+  {
+   "sessionId": "59081054-6957-4e16-ab2c-97d317431f17",
+   "createdAt": 1795142465296,
+   "prospectQuestion": "My Google listing is already four point nine stars, so trust is not my problem.",
+   "modelLine": "Exactly, your reviews prove it. The site just puts them in one link you can send.",
+   "cueLabel": "When he says trust is fine"
+  },
+  {
+   "sessionId": "59081054-6957-4e16-ab2c-97d317431f17",
+   "createdAt": 1795142465296,
+   "prospectQuestion": "Okay okay, who is this calling?",
+   "modelLine": "Hi Rajesh, Frankie from Focus. I build websites for pest control companies, and I've made yours a free preview.",
+   "cueLabel": "When he asks who's calling"
+  },
+  {
+   "sessionId": "0e060409-066c-4d9b-a0da-c68f74603df2",
+   "createdAt": 1795211332786,
+   "prospectQuestion": "Is that compulsory, or only if I want changes?",
+   "modelLine": "Not compulsory. Hosting is 100 dirhams a year, fixed. Year one changes are free; later, only if you ask.",
+   "cueLabel": "When he asks if it's compulsory"
+  },
+  {
+   "sessionId": "0e060409-066c-4d9b-a0da-c68f74603df2",
+   "createdAt": 1795211332786,
+   "prospectQuestion": "What is it about, and which company?",
+   "modelLine": "Frankie from Focus in Dubai. I made you a free preview website with your reviews. Can I WhatsApp it?",
+   "cueLabel": "When he asks which company"
+  },
+  {
+   "sessionId": "0e060409-066c-4d9b-a0da-c68f74603df2",
+   "createdAt": 1795211332786,
+   "prospectQuestion": "And who will update it? I don't have time for all this computer work",
+   "modelLine": "You're busy with job sheets, so it needs nothing from you. Just WhatsApp me any change.",
+   "cueLabel": "When he asks who updates it"
+  }
+ ]
+}

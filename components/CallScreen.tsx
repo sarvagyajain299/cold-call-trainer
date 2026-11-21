@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PitchDetector } from "pitchy";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheatPanel, usePanelPref, type PanelData } from "@/components/CheatPanel";
+import { CheatPanel, usePanelPref, type Highlight, type PanelData } from "@/components/CheatPanel";
+import { looksLikeQuestion, matchAnswer, nextScriptStep } from "@/lib/liveMatch";
+import { scriptSteps } from "@/lib/sheetModel";
 import { LeadCard } from "@/components/LeadCard";
 import type { LeadCard as Lead } from "@/lib/lead";
 import { LEAVE_REQUEST } from "@/lib/leaveGuard";
@@ -85,6 +87,60 @@ export function CallScreen(props: Props) {
   const stopSampler = useRef<(() => void) | null>(null);
   const [panelVisible, setPanelVisible] = usePanelPref();
   const sheetShown = useRef(false);
+
+  // Live highlight: what the prospect says lights up a saved answer; what you say moves the script on.
+  const [highlight, setHighlight] = useState<Highlight>(null);
+  const [step, setStep] = useState(0);
+  const lookupSeq = useRef(0);
+  const lookupBusy = useRef(false);
+  const stepLines = scriptSteps(props.sheet.sections).map((s) => s.lines);
+  const bank = props.sheet.bank;
+
+  const onLine = useCallback(
+    (text: string, source: "ai" | "user") => {
+      try {
+        if (source === "user") {
+          setStep((s) => nextScriptStep(text, stepLines, s));
+          return;
+        }
+        const seq = ++lookupSeq.current;
+        const local = matchAnswer(text, bank);
+        if (local) return setHighlight({ entry: local.entry, via: "words" });
+        // Keywords missed: ask the small model, once at a time, and drop the reply if they have moved on.
+        if (!looksLikeQuestion(text) || lookupBusy.current || bank.length === 0) return;
+        lookupBusy.current = true;
+        fetch(`/api/call/${props.sessionId}/match`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        })
+          .then((r) => r.json())
+          .then((d: { key?: string | null }) => {
+            const hit = d.key ? bank.find((e) => e.key === d.key) : null;
+            if (hit && seq === lookupSeq.current) setHighlight({ entry: hit, via: "ai" });
+          })
+          .catch(() => undefined)
+          .finally(() => {
+            lookupBusy.current = false;
+          });
+      } catch (err) {
+        console.error("live highlight failed", err); // never let this touch the call
+      }
+    },
+    // stepLines is rebuilt each render from the same sections; its content only changes on reload.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bank, props.sessionId],
+  );
+
+  // Dev only: try the highlight without a real call. In the console: __cheat("what does it cost?") or __cheat("hi", "user").
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const w = window as unknown as { __cheat?: (t: string, s?: "ai" | "user") => void };
+    w.__cheat = (t, src = "ai") => onLine(t, src);
+    return () => {
+      delete w.__cheat;
+    };
+  }, [onLine]);
 
   // Remember whether the cheat sheet was on screen at any point while the call was live.
   useEffect(() => {
@@ -207,6 +263,9 @@ export function CallScreen(props: Props) {
         setPhase("live");
       }}
       onDisconnect={() => void finish()}
+      onMessage={({ message, source }) => {
+        if (typeof message === "string" && message.trim()) onLine(message, source);
+      }}
       onError={(message) => {
         console.error("conversation error", message);
         setError(typeof message === "string" ? message : "The call dropped.");
@@ -223,6 +282,10 @@ export function CallScreen(props: Props) {
         lineUsed={lineUsed}
         panelVisible={panelVisible}
         onPanelToggle={setPanelVisible}
+        highlight={highlight}
+        onHighlight={setHighlight}
+        step={step}
+        onStep={setStep}
         onLeave={finish}
         onRetryPrepare={prepare}
         onPreparing={async () => {
@@ -271,6 +334,10 @@ type BodyProps = Props & {
   lineUsed: boolean;
   panelVisible: boolean;
   onPanelToggle: (v: boolean) => void;
+  highlight: Highlight;
+  onHighlight: (h: Highlight) => void;
+  step: number;
+  onStep: (i: number) => void;
   onLeave: () => Promise<void>;
   onRetryPrepare: () => void;
   onPreparing: () => Promise<Prepared | null>;
@@ -333,6 +400,10 @@ function CallBody({
   lineUsed,
   panelVisible,
   onPanelToggle,
+  highlight,
+  onHighlight,
+  step,
+  onStep,
   onLeave,
   sheet,
   onRetryPrepare,
@@ -379,7 +450,7 @@ function CallBody({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-10 lg:flex-row lg:items-start lg:justify-center">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 lg:flex-row lg:items-start lg:justify-center">
     <main className="flex w-full max-w-xl flex-col gap-6">
       <header>
         <p className="text-sm text-zinc-500">{presetName}</p>
@@ -455,7 +526,17 @@ function CallBody({
         </div>
       )}
     </main>
-    <CheatPanel data={sheet} profile={profile} visible={panelVisible} onToggle={onPanelToggle} />
+    <CheatPanel
+      data={sheet}
+      profile={profile}
+      visible={panelVisible}
+      onToggle={onPanelToggle}
+      lead={lead}
+      highlight={highlight}
+      onHighlight={onHighlight}
+      step={step}
+      onStep={onStep}
+    />
     </div>
   );
 }

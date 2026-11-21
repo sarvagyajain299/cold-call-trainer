@@ -7,6 +7,11 @@ export const presets = sqliteTable("presets", {
   price: text("price").notNull().default(""),
   idealCustomer: text("ideal_customer").notNull().default(""),
   callGoal: text("call_goal").notNull(),
+  // Who is calling, for the script ("this is Sam from Acme").
+  callerName: text("caller_name").notNull().default(""),
+  company: text("company").notNull().default(""),
+  // True facts the script and answers may use (renewal cost, what's included...). Anything else is flagged "Check this".
+  facts: text("facts").notNull().default(""),
   createdAt: integer("created_at").notNull(),
 });
 
@@ -34,6 +39,10 @@ export const cheatSheets = sqliteTable("cheat_sheets", {
   sections: text("sections").notNull(), // JSON: [{ id, title, lines: string[] }]
   generatedAt: integer("generated_at"),
   updatedAt: integer("updated_at").notNull(),
+  // JSON { [sectionId]: lines }: what the AI last wrote, so a rewrite can tell which sections the user edited.
+  base: text("base"),
+  // JSON answer-bank overlay: the user's removals, edits, own entries and approvals.
+  answers: text("answers"),
 });
 
 // Saved "who are you calling?" profiles for a project, picked from a dropdown on the new call form.

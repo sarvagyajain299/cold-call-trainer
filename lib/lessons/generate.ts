@@ -60,7 +60,7 @@ export const lessonWritingSchema = z.object({
             }),
           )
           .describe("Exactly 3 checks for the practice answer, specific to this rule and this prospect's fears"),
-        modelLine: z.string().describe("The ideal spoken answer to the practice question, at most 20 words, using only facts from the offer and the call"),
+        modelLine: z.string().describe("The ideal spoken answer to the practice question, at most 20 words, using only facts from the offer, price, facts and the call"),
         cueLabel: z.string().describe("A 2 to 5 word label naming the moment of the PRACTICE question (the cue card holds the model line for it), e.g. 'When he asks about updates'"),
       }),
     )
@@ -78,7 +78,7 @@ export const lessonWritingSchema = z.object({
 
 export type LessonWriting = z.infer<typeof lessonWritingSchema>;
 
-const SYSTEM = `You are a world-class cold-call coach turning a scored practice call into three short lessons, one per fix. The trainee is an Indian professional in Dubai who is new to cold calling. Write plainly and kindly, like a human coach sitting next to them. Never invent facts about the call: every turn id must come from the transcript list, every quote must be copied exactly, and every price or detail in a model line must come from the offer or the call.`;
+const SYSTEM = `You are a world-class cold-call coach turning a scored practice call into three short lessons, one per fix. The trainee is an Indian professional in Dubai who is new to cold calling. Write plainly and kindly, like a human coach sitting next to them. Never invent facts about the call: every turn id must come from the transcript list, every quote must be copied exactly, and every price or detail in a model line must come from the offer, the price, the facts or the call.`;
 
 function turnList(turns: Turn[]): string {
   return turns
@@ -86,13 +86,14 @@ function turnList(turns: Turn[]): string {
     .join("\n");
 }
 
-export function buildPrompt(report: StoredReport, offer: { name: string; offer: string; price: string; callGoal: string }, selfReview: string | null) {
+export function buildPrompt(report: StoredReport, offer: { name: string; offer: string; price: string; callGoal: string; facts?: string }, selfReview: string | null) {
   const a = report.analysis;
   const p = report.persona;
   return `# The offer
 Project: ${offer.name}
 Offer: ${offer.offer}
 Price: ${offer.price || "not specified"}
+Facts the trainee can promise: ${offer.facts || "none given"}
 Goal of the call: ${offer.callGoal}
 
 # The prospect (now revealed)
@@ -301,7 +302,7 @@ export function assembleLessons(report: StoredReport, w: LessonWriting, selfRevi
 
 async function write(report: StoredReport, sessionId: string, presetId: string, selfReview: string | null): Promise<LessonWriting> {
   const preset = db.select().from(presets).where(eq(presets.id, presetId)).get();
-  const offer = { name: preset?.name ?? "", offer: preset?.offer ?? "", price: preset?.price ?? "", callGoal: preset?.callGoal ?? "" };
+  const offer = { name: preset?.name ?? "", offer: preset?.offer ?? "", price: preset?.price ?? "", callGoal: preset?.callGoal ?? "", facts: preset?.facts ?? "" };
   const res = await anthropic.messages.parse({
     model: PERSONA_MODEL,
     max_tokens: 16000,

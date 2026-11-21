@@ -111,4 +111,19 @@ try {
   // column already exists
 }
 
+// Project facts for the script and the answer bank, and the cheat sheet's edit tracking.
+for (const sql of [
+  "ALTER TABLE presets ADD COLUMN caller_name TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE presets ADD COLUMN company TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE presets ADD COLUMN facts TEXT NOT NULL DEFAULT ''",
+  "ALTER TABLE cheat_sheets ADD COLUMN base TEXT",
+  "ALTER TABLE cheat_sheets ADD COLUMN answers TEXT",
+]) {
+  try {
+    sqlite.exec(sql);
+  } catch {
+    // column already exists
+  }
+}
+
 export const db = drizzle(sqlite, { schema });

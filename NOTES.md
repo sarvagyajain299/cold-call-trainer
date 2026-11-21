@@ -5,6 +5,8 @@ Planned phases live in `SCORECARD_MEMORY_CHEATSHEET_PLAN.md`; nothing here start
 
 ## Inbox (new ideas, not sorted yet)
 
+- Do one real call to confirm the live highlight lands while the prospect is still talking (only tested with simulated lines).
+
 - Desktop lessons UI: scrolling should move the lesson forward, instead of having to click to advance.
   - Why: mouse scrolling is familiar, and familiarity is what makes something intuitive.
   - Alternative: clicking anywhere moves the lesson forward, but only when the screen has no box or button the user must click.
@@ -16,9 +18,6 @@ Planned phases live in `SCORECARD_MEMORY_CHEATSHEET_PLAN.md`; nothing here start
 
 ## To do
 
-- [ ] AI-write the call script steps for the offer (today only the backup sections are generated). Needs a plan first.
-- [ ] Regenerate currently overwrites edits to reason, questions, objections, ask and proof. Decide: warn more clearly, or keep edited lines.
-- [ ] Cheat sheet "focus" and "call with <name>" can reveal the person you are about to re-call. Filter by project or hide the name.
 
 ## Later / maybe
 
@@ -27,4 +26,5 @@ Planned phases live in `SCORECARD_MEMORY_CHEATSHEET_PLAN.md`; nothing here start
 
 ## Done
 
-- 
+- 2026-11-21: Answer bank keeps your own good replies (coach score 7+ or a win). Scorecard shows "New answers from this call" (Keep / Edit / Delete / approve and add to facts). Project facts now feed the coach, lessons, persona and backup sheet, so better lines stop inventing prices. [You] and [Company] fill from the project. Website project: script and backup sections written and saved ($0.039).
+- 2026-11-21: Word-for-word script ("Write my script", Opus medium, measured $0.027), rewrite with before/after review that keeps your edits, answer bank from past calls (free), "Check this" on numbers or promises not in the project facts, live highlight (keywords, then Haiku 5.5 at about $0.0001 a lookup), project fields for your name, company and facts. Focus is now per project with names hidden.

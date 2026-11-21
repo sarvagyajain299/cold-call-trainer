@@ -142,6 +142,7 @@ export async function generatePersona(args: {
 Project: ${preset.name}
 What they sell: ${preset.offer}
 Price: ${preset.price || "not specified"}
+Facts the trainee can promise: ${preset.facts || "none given"}
 Ideal customer: ${preset.idealCustomer || "not specified"}
 Goal of the call: ${preset.callGoal}
 

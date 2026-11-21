@@ -26,7 +26,7 @@ export function SheetBody({ sections, personal, compact = false, hideScript = fa
           <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Just for you</h3>
           {personal.focus && (
             <p className={`mt-1 ${text}`}>
-              <span className="font-semibold">Last focus{personal.focusFrom ? ` (call with ${personal.focusFrom})` : ""}: </span>
+              <span className="font-semibold">Last focus in this project: </span>
               {personal.focus}
             </p>
           )}
