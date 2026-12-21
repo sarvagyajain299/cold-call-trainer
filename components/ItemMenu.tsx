@@ -80,9 +80,9 @@ export default function ItemMenu({ children, label, editHref, remove }: Props) {
         className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-foreground dark:hover:bg-zinc-900"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
-          <circle cx="5" cy="12" r="2" />
+          <circle cx="12" cy="5" r="2" />
           <circle cx="12" cy="12" r="2" />
-          <circle cx="19" cy="12" r="2" />
+          <circle cx="12" cy="19" r="2" />
         </svg>
       </button>
 
