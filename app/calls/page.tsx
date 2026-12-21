@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
@@ -31,10 +31,17 @@ async function AllCalls() {
     .select({ s: sessions, projectName: presets.name })
     .from(sessions)
     .leftJoin(presets, eq(presets.id, sessions.presetId))
+    .where(ne(sessions.status, "setup")) // only calls you actually dialled
     .orderBy(desc(sessions.createdAt))
     .all();
 
-  if (rows.length === 0) return <p className="text-sm text-zinc-500">No calls yet.</p>;
+  if (rows.length === 0)
+    return (
+      <p className="rounded-lg border border-dashed p-6 text-sm text-zinc-500">
+        No calls yet. People you have set up but not called are on the{" "}
+        <Link href="/people" className="underline">People</Link> page.
+      </p>
+    );
 
   return (
     <ul className="flex flex-col gap-2">

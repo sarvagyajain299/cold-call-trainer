@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { count, desc } from "drizzle-orm";
+import { count, desc, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
@@ -63,9 +63,10 @@ async function Projects() {
 
 async function RecentCalls() {
   await connection();
-  const recent = db.select().from(sessions).orderBy(desc(sessions.createdAt)).limit(10).all();
+  // Only calls you actually dialled; set-up calls wait on the People page.
+  const recent = db.select().from(sessions).where(ne(sessions.status, "setup")).orderBy(desc(sessions.createdAt)).limit(10).all();
 
-  if (recent.length === 0) return <p className="text-sm text-zinc-500">No calls yet.</p>;
+  if (recent.length === 0) return <NoCallsYet />;
   return (
     <ul className="flex flex-col gap-2">
       {recent.map((s) => {
@@ -89,6 +90,15 @@ async function RecentCalls() {
         );
       })}
     </ul>
+  );
+}
+
+function NoCallsYet() {
+  return (
+    <p className="text-sm text-zinc-500">
+      No calls yet. People you have set up but not called are on the{" "}
+      <Link href="/people" className="underline">People</Link> page.
+    </p>
   );
 }
 
