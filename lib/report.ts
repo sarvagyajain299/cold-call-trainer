@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { anthropic, PERSONA_MODEL } from "@/lib/anthropic";
-import { logUsage } from "@/lib/usage";
-import { finalizeFocusCheck, type History } from "@/lib/history";
-import { HABIT_INSTRUCTION, normalizeTag } from "@/lib/habits";
 import { RUBRIC, SCORING_GUIDE } from "@/lib/rubric";
 import { formatTranscript, type Turn } from "@/lib/transcript";
 import { keepVerified } from "@/lib/reportVerify";
@@ -32,8 +29,6 @@ export const verdictSchema = z.object({
         fix: z.string(),
         why: z.string(),
         howToPractice: z.string().describe("A concrete drill to try on the next call"),
-        oneLine: z.string().describe("Plain summary, at most 15 words"),
-        tag: z.string().describe("Habit id from the list in the task"),
       }),
     )
     .describe("Exactly three, most important first"),
@@ -56,15 +51,6 @@ export const verdictSchema = z.object({
   selfReviewFeedback: z
     .string()
     .describe("Compare the trainee's own review with reality. If none was given, return an empty string."),
-  lastFocusCheck: z.object({
-    focus: z.string().describe("The focus the trainee was given after their previous call, copied from the history; empty if there is no history"),
-    verdict: z
-      .enum(["followed", "partly", "not_followed", "no_previous"])
-      .describe("Did the trainee act on that focus in THIS call? no_previous if there is no history"),
-    evidenceQuote: z.string().describe("EXACT words from THIS transcript that show it; empty if none or no history"),
-    evidenceTimeSecs: z.number().describe("Seconds into the call of that quote; 0 if none"),
-    comment: z.string().describe("One or two sentences on what they did or did not do about that focus; empty if no history"),
-  }),
 });
 
 // Call 2: the evidence, the voice and the reveal of who the prospect was.
@@ -79,8 +65,6 @@ export const evidenceSchema = z.object({
         what: z.string(),
         why: z.string(),
         betterLine: z.string().describe("For a miss: what a top closer would have said instead. Empty string for a win."),
-        oneLine: z.string().describe("Plain summary, at most 15 words"),
-        tag: z.string().describe("Habit id from the list in the task for a miss; empty string for a win"),
       }),
     )
     .describe("The 6 to 12 most instructive moments in time order"),
@@ -92,8 +76,6 @@ export const evidenceSchema = z.object({
       howHandled: z.string(),
       score: z.number().describe("0-10"),
       betterResponse: z.string(),
-      oneLine: z.string().describe("Plain summary, at most 15 words"),
-      tag: z.string().describe("Habit id from the list in the task"),
     }),
   ),
   missedSignals: z.array(
@@ -102,8 +84,6 @@ export const evidenceSchema = z.object({
       quote: z.string().describe("EXACT prospect words that signalled a pain, interest or opening"),
       meaning: z.string(),
       whatToDo: z.string(),
-      oneLine: z.string().describe("Plain summary, at most 15 words"),
-      tag: z.string().describe("Habit id from the list in the task"),
     }),
   ),
   voice: z.object({
@@ -137,10 +117,7 @@ export function clampScores(a: Analysis): Analysis {
     stages: a.stages.map((s) => ({ ...s, score: clamp(s.score, 0, 10) })),
     goalClarity: { ...a.goalClarity, score: clamp(a.goalClarity.score, 0, 10) },
     callControl: { ...a.callControl, score: clamp(a.callControl.score, 0, 10) },
-    objections: a.objections.map((o) => ({ ...o, score: clamp(o.score, 0, 10), tag: normalizeTag(o.tag) })),
-    moments: a.moments.map((m) => ({ ...m, tag: normalizeTag(m.tag) })),
-    missedSignals: a.missedSignals.map((s) => ({ ...s, tag: normalizeTag(s.tag) })),
-    topFixes: a.topFixes.map((f) => ({ ...f, tag: normalizeTag(f.tag) })),
+    objections: a.objections.map((o) => ({ ...o, score: clamp(o.score, 0, 10) })),
     voice: {
       ...a.voice,
       energy: clamp(a.voice.energy, 0, 10),
@@ -172,9 +149,6 @@ ${RUBRIC}
 ${SCORING_GUIDE}`;
 
 export type ReportInput = {
-  sessionId?: string;
-  /** Built by code from earlier scorecards; only the verdict call sees it. */
-  history?: History | null;
   preset: Preset;
   profile: string;
   persona: Persona;
@@ -230,12 +204,7 @@ Per trainee turn: ${input.perTurn.map((p) => `${p.t}s ${p.wpm}wpm/${p.words}w${p
 ${input.selfReview?.trim() || "(none given)"}`;
 }
 
-async function ask<S extends z.ZodType>(
-  schema: S,
-  context: string,
-  task: string,
-  meter: { sessionId: string | null; kind: string },
-): Promise<z.infer<S>> {
+async function ask<S extends z.ZodType>(schema: S, context: string, task: string): Promise<z.infer<S>> {
   const res = await anthropic.messages.parse({
     model: PERSONA_MODEL,
     max_tokens: 12000,
@@ -243,7 +212,6 @@ async function ask<S extends z.ZodType>(
     messages: [{ role: "user", content: `${context}\n\n# Your task\n${task}` }],
     output_config: { effort: "high", format: zodOutputFormat(schema) },
   });
-  await logUsage(meter.sessionId, meter.kind, PERSONA_MODEL, res.usage);
   if (res.stop_reason === "refusal" || !res.parsed_output) {
     throw new Error("The coach did not return a valid report");
   }
@@ -252,29 +220,19 @@ async function ask<S extends z.ZodType>(
 
 export async function analyzeCall(input: ReportInput): Promise<Analysis> {
   const context = buildContext(input);
-  const verdictContext = input.history ? `${context}
-
-${input.history.text}` : context;
 
   const [verdict, evidence] = await Promise.all([
     ask(
       verdictSchema,
-      verdictContext,
-      "Give the verdict: ratings, conversion score, what worked, the three most important fixes, ONE focus for the next call, the six stage scores, goal clarity, call control and cultural fit. Include feedback on the trainee's own review if one was given. " +
-        (input.history
-          ? "Also fill lastFocusCheck: did the trainee act on the focus they were given after their previous call? Cite an exact quote from THIS transcript. Choose this call's focus so it builds on the recurring habits and the trainee's real progress; do not repeat a focus they have clearly achieved. "
-          : "There is no earlier call, so set lastFocusCheck to verdict no_previous with empty strings and a time of 0. ") +
-        HABIT_INSTRUCTION,
-      { sessionId: input.sessionId ?? null, kind: "report_verdict" },
+      context,
+      "Give the verdict: ratings, conversion score, what worked, the three most important fixes, ONE focus for the next call, the six stage scores, goal clarity, call control and cultural fit. Include feedback on the trainee's own review if one was given.",
     ),
     ask(
       evidenceSchema,
       context,
-      "Give the evidence: the most instructive moments (each with an exact quote), every objection and how it was handled, any buying signals that were missed, the voice assessment (blend the measurements and the listener's notes), and the reveal of who the prospect really was and how they felt. Quotes must be copied exactly from the transcript. " + HABIT_INSTRUCTION,
-      { sessionId: input.sessionId ?? null, kind: "report_evidence" },
+      "Give the evidence: the most instructive moments (each with an exact quote), every objection and how it was handled, any buying signals that were missed, the voice assessment (blend the measurements and the listener's notes), and the reveal of who the prospect really was and how they felt. Quotes must be copied exactly from the transcript.",
     ),
   ]);
 
-  const lastFocusCheck = finalizeFocusCheck(verdict.lastFocusCheck, input.history ?? null, input.turns);
-  return clampScores({ ...verdict, lastFocusCheck, ...evidence });
+  return clampScores({ ...verdict, ...evidence });
 }

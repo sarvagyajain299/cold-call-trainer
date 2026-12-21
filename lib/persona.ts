@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { anthropic, PERSONA_MODEL } from "@/lib/anthropic";
-import { logUsage } from "@/lib/usage";
 import type { Preset } from "@/db/schema";
 
 export type Difficulty = "easy" | "realistic" | "brutal";
@@ -61,17 +60,6 @@ export const personaSchema = z.object({
   accent: z.string().describe("Concrete spoken accent, e.g. 'broad Yorkshire', 'General American', 'Gulf Arabic-accented English'"),
   voiceBrief: z.string().describe("One line describing the ideal voice: age feel, pitch, pace, accent"),
   pickupLine: z.string().describe("Exactly what they say on answering, as a real person would on this device and in this setting"),
-  lead: z
-    .object({
-      area: z.string().describe("Neighbourhood or district of the business, e.g. 'Al Barsha South'"),
-      googleRating: z.number().describe("Google rating 1.0-5.0 as listed publicly; match the prospect profile if it gives one"),
-      reviewCount: z.number().describe("Number of Google reviews; match the prospect profile if it gives one"),
-      website: z.string().describe("The business website domain, or 'none' if they have no website"),
-      publicNote: z.string().describe("One short line a caller could see online before calling, e.g. what the Maps listing or Instagram shows. Public facts only."),
-    })
-    .describe(
-      "What the caller can see BEFORE dialling, from a lead list or Google Maps. Public facts only, consistent with the profile and the rest of this person. Never include mood, situation, objections, pain points or anything only discovered on the call.",
-    ),
   situation: z.object({
     where: z.string(),
     doing: z.string().describe("What they were in the middle of when the phone rang"),
@@ -134,7 +122,6 @@ export async function generatePersona(args: {
   difficulty: Difficulty;
   dials: Dials;
   recent: PastPersona[];
-  sessionId?: string;
 }): Promise<Persona> {
   const { preset, profile, difficulty, dials, recent } = args;
 
@@ -168,7 +155,6 @@ Create the prospect.`;
     messages: [{ role: "user", content: user }],
     output_config: { effort: "low", format: zodOutputFormat(personaSchema) },
   });
-  await logUsage(args.sessionId ?? null, "persona", PERSONA_MODEL, res.usage);
 
   if (res.stop_reason === "refusal" || !res.parsed_output) {
     throw new Error("Persona generation did not return a valid prospect");

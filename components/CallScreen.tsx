@@ -4,10 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PitchDetector } from "pitchy";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheatPanel, usePanelPref, type PanelData } from "@/components/CheatPanel";
-import { LeadCard } from "@/components/LeadCard";
-import type { LeadCard as Lead } from "@/lib/lead";
-import { LEAVE_REQUEST } from "@/lib/leaveGuard";
 import {
   ConversationProvider,
   useConversationControls,
@@ -22,7 +18,6 @@ type Props = {
   presetName: string;
   callGoal: string;
   profile: string;
-  sheet: PanelData;
 };
 
 type Prepared = {
@@ -64,7 +59,7 @@ function startVoiceSampler(stream: MediaStream, out: VoiceSample[]) {
 
   return () => {
     clearInterval(timer);
-    if (ctx.state !== "closed") void ctx.close().catch(() => undefined);
+    void ctx.close();
   };
 }
 
@@ -73,7 +68,6 @@ export function CallScreen(props: Props) {
   const [error, setError] = useState<string | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [prep, setPrep] = useState<"loading" | "ready" | "failed">("loading");
-  const [lead, setLead] = useState<Lead | null>(null);
   const [lineUsed, setLineUsed] = useState(false);
 
   const conversationId = useRef<string | null>(null);
@@ -83,23 +77,14 @@ export function CallScreen(props: Props) {
   const finished = useRef(false);
   const voiceSamples = useRef<VoiceSample[]>([]);
   const stopSampler = useRef<(() => void) | null>(null);
-  const [panelVisible, setPanelVisible] = usePanelPref();
-  const sheetShown = useRef(false);
-
-  // Remember whether the cheat sheet was on screen at any point while the call was live.
-  useEffect(() => {
-    if (phase === "live" && panelVisible) sheetShown.current = true;
-  }, [phase, panelVisible]);
 
   const releaseMic = useCallback(() => {
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
   }, []);
 
-  // Runs once per call, whether you hang up, the prospect hangs up, the line drops, or you leave with Home.
-  // Every caller gets the same promise, so anyone can wait until the call is fully saved.
-  const finishing = useRef<Promise<void> | null>(null);
-  const saveCall = useCallback(async () => {
+  // Runs once per call, whether you hang up, the prospect hangs up, or the line drops.
+  const finish = useCallback(async () => {
     if (finished.current) return;
     finished.current = true;
 
@@ -132,7 +117,7 @@ export function CallScreen(props: Props) {
         await fetch(`/api/call/${props.sessionId}/end`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ conversationId: conversationId.current, sheetShown: sheetShown.current }),
+          body: JSON.stringify({ conversationId: conversationId.current }),
         });
       }
     } catch (err) {
@@ -140,7 +125,6 @@ export function CallScreen(props: Props) {
     }
     setPhase("ended");
   }, [props.sessionId, releaseMic]);
-  const finish = useCallback((): Promise<void> => (finishing.current ??= saveCall()), [saveCall]);
 
   useEffect(() => {
     if (phase !== "live") return;
@@ -164,11 +148,8 @@ export function CallScreen(props: Props) {
       body: JSON.stringify({ sessionId: props.sessionId }),
     })
       .then(async (res) => {
+        if (res.ok) return setPrep("ready");
         const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          setLead(data.lead ?? null);
-          return setPrep("ready");
-        }
         setError(data.error ?? "Could not prepare the prospect.");
         setPrep("failed");
       })
@@ -219,11 +200,7 @@ export function CallScreen(props: Props) {
         seconds={seconds}
         error={error}
         prep={prep}
-        lead={lead}
         lineUsed={lineUsed}
-        panelVisible={panelVisible}
-        onPanelToggle={setPanelVisible}
-        onLeave={finish}
         onRetryPrepare={prepare}
         onPreparing={async () => {
           setError(null);
@@ -267,11 +244,7 @@ type BodyProps = Props & {
   seconds: number;
   error: string | null;
   prep: "loading" | "ready" | "failed";
-  lead: Lead | null;
   lineUsed: boolean;
-  panelVisible: boolean;
-  onPanelToggle: (v: boolean) => void;
-  onLeave: () => Promise<void>;
   onRetryPrepare: () => void;
   onPreparing: () => Promise<Prepared | null>;
   onFailed: (msg: string) => void;
@@ -291,13 +264,13 @@ function SelfReview({ sessionId }: { sessionId: string }) {
         body: JSON.stringify({ text }),
       }).catch(() => undefined);
     }
-    router.push(`/lessons/${sessionId}`);
+    router.push(`/report/${sessionId}`);
   };
 
   return (
     <div className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">Before your lessons: how did it go?</span>
+        <span className="font-medium">Before you see the scorecard: how did it go?</span>
         <span className="text-zinc-500">What went well, and what would you redo? The coach will compare this with what really happened.</span>
         <textarea
           value={text}
@@ -313,7 +286,7 @@ function SelfReview({ sessionId }: { sessionId: string }) {
           disabled={saving}
           className="rounded-full bg-foreground px-5 py-2 text-sm text-background disabled:opacity-50"
         >
-          {saving ? "Opening…" : "See my lessons"}
+          {saving ? "Opening…" : "See my scorecard"}
         </button>
         <button onClick={() => go(false)} disabled={saving} className="text-sm underline disabled:opacity-50">
           Skip
@@ -329,12 +302,7 @@ function CallBody({
   seconds,
   error,
   prep,
-  lead,
   lineUsed,
-  panelVisible,
-  onPanelToggle,
-  onLeave,
-  sheet,
   onRetryPrepare,
   profile,
   presetName,
@@ -345,23 +313,6 @@ function CallBody({
   const { startSession, endSession } = useConversationControls();
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
-
-  // While dialling or on the call, the global Home button asks first, hangs up, waits for the save, then goes home.
-  const router = useRouter();
-  const [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    if (phase !== "connecting" && phase !== "live") return;
-    const onLeaveRequest = (e: Event) => {
-      e.preventDefault(); // tell the Home button not to navigate
-      if (leaving) return;
-      if (!window.confirm("Hang up and go home? The call will be saved first, but you will skip the self-review.")) return;
-      setLeaving(true);
-      endSession();
-      void onLeave().finally(() => router.push("/"));
-    };
-    window.addEventListener(LEAVE_REQUEST, onLeaveRequest);
-    return () => window.removeEventListener(LEAVE_REQUEST, onLeaveRequest);
-  }, [phase, leaving, endSession, onLeave, router]);
 
   const dial = async () => {
     const prepared = await onPreparing();
@@ -379,8 +330,7 @@ function CallBody({
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-10 lg:flex-row lg:items-start lg:justify-center">
-    <main className="flex w-full max-w-xl flex-col gap-6">
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-6 px-4 py-10">
       <header>
         <p className="text-sm text-zinc-500">{presetName}</p>
         <h1 className="text-2xl font-semibold">Cold call</h1>
@@ -388,17 +338,7 @@ function CallBody({
 
       <section className="rounded-lg border p-4 text-sm">
         <p className="font-medium">Who you are calling</p>
-        <div className="mt-2">
-          {lead ? (
-            <LeadCard lead={lead} />
-          ) : prep === "loading" ? (
-            <p className="text-zinc-500">Looking up the lead…</p>
-          ) : null}
-        </div>
-        <details className="mt-3">
-          <summary className="cursor-pointer text-zinc-500">Prospect type you entered</summary>
-          <p className="mt-1 whitespace-pre-wrap text-zinc-600 dark:text-zinc-400">{profile}</p>
-        </details>
+        <p className="mt-1 whitespace-pre-wrap text-zinc-600 dark:text-zinc-400">{profile}</p>
         <p className="mt-3 font-medium">Goal</p>
         <p className="mt-1 text-zinc-600 dark:text-zinc-400">{callGoal}</p>
       </section>
@@ -428,7 +368,7 @@ function CallBody({
         <div className="flex flex-col items-center gap-4">
           <p className="text-4xl font-semibold tabular-nums">{fmt(seconds)}</p>
           <p className="text-sm text-zinc-500" aria-live="polite">
-            {leaving ? "Saving the call, then going home…" : status !== "connected" ? "Connecting…" : isSpeaking ? "They are speaking" : "Listening to you"}
+            {status !== "connected" ? "Connecting…" : isSpeaking ? "They are speaking" : "Listening to you"}
           </p>
           <button onClick={() => endSession()} className="rounded-full bg-red-600 px-6 py-3 text-white">
             Hang up
@@ -455,7 +395,5 @@ function CallBody({
         </div>
       )}
     </main>
-    <CheatPanel data={sheet} profile={profile} visible={panelVisible} onToggle={onPanelToggle} />
-    </div>
   );
 }

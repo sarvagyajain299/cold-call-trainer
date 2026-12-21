@@ -5,9 +5,6 @@ import { desc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
-import { dueReviews } from "@/lib/lessons/store";
-
-const when = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 async function Projects() {
   await connection();
@@ -23,22 +20,17 @@ async function Projects() {
   return (
     <ul className="flex flex-col gap-2">
       {all.map((p) => (
-        <li key={p.id} className="flex items-center justify-between gap-4 rounded-lg border p-4">
-          <Link href={`/projects/${p.id}`} className="min-w-0 flex-1 hover:underline">
+        <li key={p.id} className="flex items-center justify-between rounded-lg border p-4">
+          <div>
             <p className="font-medium">{p.name}</p>
             <p className="line-clamp-1 text-sm text-zinc-500">{p.offer}</p>
-          </Link>
-          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-            <Link href={`/cheatsheet/${p.id}`} className="rounded-full border px-4 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900">
-              Script &amp; cheat sheet
-            </Link>
-            <Link
-              href={`/session/new?preset=${p.id}`}
-              className="rounded-full bg-foreground px-4 py-1.5 text-sm text-background"
-            >
-              Start a call
-            </Link>
           </div>
+          <Link
+            href={`/session/new?preset=${p.id}`}
+            className="rounded-full bg-foreground px-4 py-1.5 text-sm text-background"
+          >
+            Start a call
+          </Link>
         </li>
       ))}
     </ul>
@@ -59,10 +51,7 @@ async function RecentCalls() {
         return (
           <li key={s.id}>
             <Link href={href} className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
-              <span className="min-w-0">
-                <span className="line-clamp-1">{s.profile}</span>
-                <span className="block text-xs text-zinc-500">{when.format(s.createdAt)}</span>
-              </span>
+              <span className="line-clamp-1">{s.profile}</span>
               <span className="shrink-0 text-zinc-500">
                 {s.difficulty} · {label}
               </span>
@@ -71,23 +60,6 @@ async function RecentCalls() {
         );
       })}
     </ul>
-  );
-}
-
-async function Reviews() {
-  await connection();
-  const due = dueReviews();
-  if (due.length === 0) return null;
-  return (
-    <Link href={`/review/${due[0].lessonId}`} className="flex items-center justify-between gap-3 rounded-lg border p-4 hover:bg-zinc-50 dark:hover:bg-zinc-900">
-      <span>
-        <span className="block font-medium">{due.length === 1 ? "1 line to review" : `${due.length} lines to review`}</span>
-        <span className="block text-sm text-zinc-500">
-          {due[0].title} ({due[0].prospectName})
-        </span>
-      </span>
-      <span className="shrink-0 text-sm underline">Practise now</span>
-    </Link>
   );
 }
 
@@ -102,13 +74,8 @@ export default function Home() {
         <nav className="mt-4 flex gap-2 text-sm">
           <Link href="/people" className="rounded-full border px-4 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-900">People</Link>
           <Link href="/calls" className="rounded-full border px-4 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-900">All calls</Link>
-          <Link href="/progress" className="rounded-full border px-4 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-900">Progress</Link>
         </nav>
       </header>
-
-      <Suspense fallback={null}>
-        <Reviews />
-      </Suspense>
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
