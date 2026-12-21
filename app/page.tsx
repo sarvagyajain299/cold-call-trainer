@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
 import { deleteCall, deleteProject } from "@/lib/actions";
-import DeleteButton from "@/components/DeleteButton";
+import ItemMenu from "@/components/ItemMenu";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -27,27 +27,34 @@ async function Projects() {
   return (
     <ul className="flex flex-col gap-2">
       {all.map((p) => (
-        <li key={p.id} className="flex items-center justify-between gap-4 rounded-lg border p-4">
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{p.name}</p>
-            <p className="line-clamp-1 text-sm text-zinc-500">{p.offer}</p>
-          </div>
-          <Link
-            href={`/session/new?preset=${p.id}`}
-            className="shrink-0 whitespace-nowrap rounded-full bg-foreground px-4 py-1.5 text-sm text-background"
+        <li key={p.id} className="rounded-lg border py-4 pl-4 pr-2">
+          <ItemMenu
+            label={`project ${p.name}`}
+            editHref={`/presets/${p.id}/edit`}
+            remove={{
+              what: "this project",
+              name: p.name,
+              details: [
+                "The project and what you saved about your offer.",
+                `${plural(callCounts.get(p.id) ?? 0, "call")} made under it, with their scorecards and recordings.`,
+              ],
+              confirmWord: "delete",
+              onConfirm: deleteProject.bind(null, p.id),
+            }}
           >
-            Start a call
-          </Link>
-          <DeleteButton
-            what="this project"
-            name={p.name}
-            details={[
-              "The project and what you saved about your offer.",
-              `${plural(callCounts.get(p.id) ?? 0, "call")} made under it, with their scorecards and recordings.`,
-            ]}
-            confirmWord="delete"
-            onConfirm={deleteProject.bind(null, p.id)}
-          />
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{p.name}</p>
+                <p className="line-clamp-1 text-sm text-zinc-500">{p.offer}</p>
+              </div>
+              <Link
+                href={`/session/new?preset=${p.id}`}
+                className="shrink-0 whitespace-nowrap rounded-full bg-foreground px-4 py-1.5 text-sm text-background"
+              >
+                Start a call
+              </Link>
+            </div>
+          </ItemMenu>
         </li>
       ))}
     </ul>
@@ -66,19 +73,18 @@ async function RecentCalls() {
         const href = s.status === "setup" || s.status === "live" ? `/call/${s.id}` : `/report/${s.id}`;
         const label = s.status === "done" ? `scored ${rating}/10` : s.status === "scoring" ? "ready to score" : s.status === "setup" ? "not called yet" : s.status;
         return (
-          <li key={s.id} className="flex items-center gap-1">
-            <Link href={href} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
-              <span className="line-clamp-1">{s.profile}</span>
-              <span className="shrink-0 text-zinc-500">
-                {s.difficulty} · {label}
-              </span>
-            </Link>
-            <DeleteButton
-              what="this call"
-              name={s.profile}
-              details={["The call, its transcript and scorecard.", "Your recording of the call."]}
-              onConfirm={deleteCall.bind(null, s.id)}
-            />
+          <li key={s.id}>
+            <ItemMenu
+              label={`call ${s.profile}`}
+              remove={{ what: "this call", name: s.profile, details: ["The call, its transcript and scorecard.", "Your recording of the call."], onConfirm: deleteCall.bind(null, s.id) }}
+            >
+              <Link href={href} className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
+                <span className="line-clamp-1">{s.profile}</span>
+                <span className="shrink-0 text-zinc-500">
+                  {s.difficulty} · {label}
+                </span>
+              </Link>
+            </ItemMenu>
           </li>
         );
       })}

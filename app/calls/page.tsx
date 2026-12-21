@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
 import { deleteCall } from "@/lib/actions";
-import DeleteButton from "@/components/DeleteButton";
+import ItemMenu from "@/components/ItemMenu";
 
 const OUTCOMES: Record<string, string> = {
   meeting_booked: "Meeting booked",
@@ -42,37 +42,36 @@ async function AllCalls() {
         const report = s.report ? (JSON.parse(s.report) as StoredReport) : null;
         const href = s.status === "setup" || s.status === "live" ? `/call/${s.id}` : `/report/${s.id}`;
         return (
-          <li key={s.id} className="flex items-center gap-1">
-            <Link href={href} className="flex min-w-0 flex-1 items-center justify-between gap-4 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
-              <div className="min-w-0">
-                <p className="line-clamp-1 font-medium">{report ? `${report.persona.name}, ${report.persona.role}` : s.profile}</p>
-                <p className="line-clamp-1 text-zinc-500">
-                  {when.format(s.createdAt)} · {projectName ?? "deleted project"} · {s.difficulty}
-                </p>
-              </div>
-              <div className="shrink-0 text-right">
-                {report ? (
-                  <>
-                    <p className={`text-lg font-semibold tabular-nums ${scoreColour(report.analysis.overallRating)}`}>
-                      {report.analysis.overallRating}/10
-                    </p>
-                    <p className="text-xs text-zinc-500">
-                      {report.analysis.conversionScore}% · {OUTCOMES[report.analysis.outcome] ?? report.analysis.outcome}
-                    </p>
-                  </>
-                ) : (
-                  <p className="text-xs text-zinc-500">
-                    {s.status === "setup" ? "not called yet" : s.status === "scoring" ? "ready to score" : s.status}
+          <li key={s.id}>
+            <ItemMenu
+              label={`call ${report ? `${report.persona.name}, ${report.persona.role}` : s.profile}`}
+              remove={{ what: "this call", name: report ? `${report.persona.name}, ${report.persona.role}` : s.profile, details: ["The call, its transcript and scorecard.", "Your recording of the call."], onConfirm: deleteCall.bind(null, s.id) }}
+            >
+              <Link href={href} className="flex items-center justify-between gap-4 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
+                <div className="min-w-0">
+                  <p className="line-clamp-1 font-medium">{report ? `${report.persona.name}, ${report.persona.role}` : s.profile}</p>
+                  <p className="line-clamp-1 text-zinc-500">
+                    {when.format(s.createdAt)} · {projectName ?? "deleted project"} · {s.difficulty}
                   </p>
-                )}
-              </div>
-            </Link>
-            <DeleteButton
-              what="this call"
-              name={report ? `${report.persona.name}, ${report.persona.role}` : s.profile}
-              details={["The call, its transcript and scorecard.", "Your recording of the call."]}
-              onConfirm={deleteCall.bind(null, s.id)}
-            />
+                </div>
+                <div className="shrink-0 text-right">
+                  {report ? (
+                    <>
+                      <p className={`text-lg font-semibold tabular-nums ${scoreColour(report.analysis.overallRating)}`}>
+                        {report.analysis.overallRating}/10
+                      </p>
+                      <p className="text-xs text-zinc-500">
+                        {report.analysis.conversionScore}% · {OUTCOMES[report.analysis.outcome] ?? report.analysis.outcome}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-zinc-500">
+                      {s.status === "setup" ? "not called yet" : s.status === "scoring" ? "ready to score" : s.status}
+                    </p>
+                  )}
+                </div>
+              </Link>
+            </ItemMenu>
           </li>
         );
       })}

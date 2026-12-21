@@ -23,6 +23,17 @@ export async function createPreset(_prev: FormState, formData: FormData): Promis
   redirect("/");
 }
 
+/** Saves changes to a project. Calls made from now on use them; existing scorecards are not re-scored. */
+export async function updatePreset(id: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = presetInput.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const result = db.update(presets).set(parsed.data).where(eq(presets.id, id)).run();
+  if (result.changes === 0) return { error: "That project no longer exists" };
+  refreshLists();
+  redirect("/");
+}
+
 // Starts a fresh call against the same prospect: same person, mood and situation, so you can try again.
 // The persona is copied, so no new one is generated and nothing is spent on Anthropic.
 export async function redoCall(sourceId: string) {
