@@ -68,6 +68,8 @@ async function Everyone() {
             {people.map((p) => {
               const scored = [...p.calls].reverse().filter((c) => c.scored);
               const latest = scored[scored.length - 1];
+              // Calls set up but never dialled do not count as calls.
+              const dialled = p.calls.filter((c) => c.status !== "setup");
               return (
                 <li
                   key={p.key}
@@ -81,7 +83,9 @@ async function Everyone() {
                       what: "this person",
                       name: `${p.persona.name}, ${p.persona.role}`,
                       details: [
-                        `${p.calls.length === 1 ? "Their 1 call" : `All ${p.calls.length} calls`} with them, with scorecards and recordings.`,
+                        dialled.length === 0
+                          ? "The call set up for them (not dialled yet)."
+                          : `${dialled.length === 1 ? "Their 1 call" : `All ${dialled.length} calls`} with them, with scorecards and recordings.`,
                       ],
                       confirmWord: "delete",
                       onConfirm: deletePerson.bind(null, p.key),
@@ -97,11 +101,13 @@ async function Everyone() {
                           {p.persona.role}, {p.persona.businessName} ·{" "}
                           {p.persona.city}
                         </p>
-                        <p className="mt-1 text-xs text-zinc-500">
-                          {p.calls.length}{" "}
-                          {p.calls.length === 1 ? "call" : "calls"} · last{" "}
-                          {when.format(p.lastCalledAt)}
-                        </p>
+                        {dialled.length > 0 && (
+                          <p className="mt-1 text-xs text-zinc-500">
+                            {dialled.length}{" "}
+                            {dialled.length === 1 ? "call" : "calls"} · last{" "}
+                            {when.format(dialled[0].createdAt)}
+                          </p>
+                        )}
                       </div>
                       {latest ? (
                         <div className="flex shrink-0 items-center gap-4">
@@ -117,7 +123,9 @@ async function Everyone() {
                         </div>
                       ) : (
                         <p className="shrink-0 text-xs text-zinc-500">
-                          {p.calls.some((c) => c.status !== "setup") ? "not scored yet" : "not called yet"}
+                          {p.calls.some((c) => c.status !== "setup")
+                            ? "not scored yet"
+                            : "not called yet"}
                         </p>
                       )}
                     </Link>
@@ -156,7 +164,7 @@ export default function PeoplePage() {
         <Link href="/" className="text-sm text-zinc-500">
           ← Home
         </Link>
-        <h1 className="text-2xl font-semibold">People you have called</h1>
+        <h1 className="text-2xl font-semibold">People</h1>
       </div>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
         <Everyone />

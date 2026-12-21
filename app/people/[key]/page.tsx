@@ -32,6 +32,8 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
   const { persona } = person;
   // A call that is set up but not dialled yet: open it rather than making another copy.
   const notCalledYet = person.calls.find((c) => c.status === "setup");
+  // Only calls actually dialled belong in the list.
+  const dialled = person.calls.filter((c) => c.status !== "setup");
 
   return (
     <>
@@ -103,42 +105,49 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
         </section>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">
-          Calls with {persona.name.split(" ")[0]}
-        </h2>
-        <ul className="flex flex-col gap-2">
-          {person.calls.map((c) => (
-            <li key={c.id}>
-              <Link
-                href={c.scored ? `/report/${c.id}` : `/call/${c.id}`}
-                className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900"
-              >
-                <div>
-                  <p className="font-medium">{dateTime.format(c.createdAt)}</p>
-                  <p className="text-xs text-zinc-500">{c.difficulty}</p>
-                </div>
-                {c.scored ? (
-                  <div className="text-right">
-                    <p
-                      className={`text-lg font-semibold tabular-nums ${ratingColour(c.rating ?? 0)}`}
-                    >
-                      {c.rating}/10
+      {dialled.length === 0 ? (
+        <p className="rounded-lg border border-dashed p-4 text-sm text-zinc-500">
+          You have not called {persona.name.split(" ")[0]} yet.
+        </p>
+      ) : (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">
+            Calls with {persona.name.split(" ")[0]}
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {dialled.map((c) => (
+              <li key={c.id}>
+                <Link
+                  href={c.scored ? `/report/${c.id}` : `/call/${c.id}`}
+                  className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                >
+                  <div>
+                    <p className="font-medium">
+                      {dateTime.format(c.createdAt)}
                     </p>
-                    <p className="text-xs text-zinc-500">
-                      {c.conversion}% · {OUTCOMES[c.outcome ?? ""] ?? c.outcome}
-                    </p>
+                    <p className="text-xs text-zinc-500">{c.difficulty}</p>
                   </div>
-                ) : (
-                  <p className="text-xs text-zinc-500">
-                    {c.status === "setup" ? "not called yet" : "not scored yet"}
-                  </p>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+                  {c.scored ? (
+                    <div className="text-right">
+                      <p
+                        className={`text-lg font-semibold tabular-nums ${ratingColour(c.rating ?? 0)}`}
+                      >
+                        {c.rating}/10
+                      </p>
+                      <p className="text-xs text-zinc-500">
+                        {c.conversion}% ·{" "}
+                        {OUTCOMES[c.outcome ?? ""] ?? c.outcome}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-zinc-500">not scored yet</p>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {latestReport && (
         <section className="rounded-lg border-2 border-foreground p-4">
