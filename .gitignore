@@ -49,3 +49,6 @@ dev.log
 # local research notes (not part of the app)
 /reports/
 /research_notes/
+
+# local backups (database copies, recordings)
+/backups/

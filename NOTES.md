@@ -1,7 +1,7 @@
 # Notes: things to add and do
 
 Personal to-do and ideas list for this project. Add new items at the top of "Inbox". Move them when done.
-Planned phases live in `SCORECARD_MEMORY_CHEATSHEET_PLAN.md`; nothing here starts until you say so.
+Planned phases live in `../PROJECT_SCOPE_AND_FUTURE_PLANS.md`; nothing here starts until you say so.
 
 ## Inbox (new ideas, not sorted yet)
 
@@ -14,14 +14,14 @@ Planned phases live in `SCORECARD_MEMORY_CHEATSHEET_PLAN.md`; nothing here start
   - Pace and the "share of words understood clearly" already exist; slurring could list the specific low-confidence words from Deepgram.
   - Interruptions: compare user word timestamps (Deepgram) with prospect turn times in the ElevenLabs transcript. Overlap = both talking at once. Report "you cut them off N times" and "they cut you off N times".
   - Cost about $0 (maths on data we already fetch). About 1-2 hours with tests.
-  - First check: do the recording and transcript times line up to the second? (unverified, see PROJECT_CONTEXT.md section 6.2). Also check whether ElevenLabs marks interrupted turns itself.
+  - First check: do the recording and transcript times line up to the second? (unverified, see ../PROJECT_CONTEXT.md section 6.2). Also check whether ElevenLabs marks interrupted turns itself.
 
 ## To do
 
 
 ## Later / maybe
 
-- [ ] Step 5 items (region voices, progress charts, ambient sound, drill mode, edit/delete projects, backups). See PROJECT_CONTEXT.md section 6.
+- [ ] Step 5 items (region voices, progress charts, ambient sound, drill mode, edit/delete projects, backups). See ../PROJECT_CONTEXT.md section 6.
 - [ ] Add `recordings/` to `.gitignore` before any commit.
 
 ## Done
