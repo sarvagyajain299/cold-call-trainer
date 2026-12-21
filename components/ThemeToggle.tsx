@@ -31,7 +31,7 @@ export default function ThemeToggle() {
       aria-label={dark ? "Switch to day mode" : "Switch to night mode"}
       title={dark ? "Switch to day mode" : "Switch to night mode"}
       suppressHydrationWarning
-      className="fixed right-4 top-4 z-50 flex h-9 items-center gap-2 rounded-full border bg-background px-3 text-sm shadow-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 print:hidden"
+      className="absolute right-4 top-4 z-50 flex h-9 items-center gap-2 rounded-full border bg-background px-3 text-sm shadow-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 print:hidden"
     >
       <span aria-hidden suppressHydrationWarning>{dark ? "☀️" : "🌙"}</span>
       <span suppressHydrationWarning>{dark ? "Day" : "Night"}</span>

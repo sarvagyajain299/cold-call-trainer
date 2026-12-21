@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { requestLeave } from "@/lib/leaveGuard";
 
-/** Top-left logo on every page; it always goes to the home page. */
+/** Top-left logo on every page; it always goes to the home page. It sits at the top and scrolls away with the page. */
 export default function HomeLogo() {
   return (
     <Link
@@ -14,7 +14,7 @@ export default function HomeLogo() {
       }}
       aria-label="Cold Call Trainer, go to home"
       title="Home"
-      className="fixed left-4 top-4 z-50 flex h-9 items-center gap-2 rounded-full border bg-background pl-1.5 pr-3 text-sm font-semibold shadow-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 print:hidden"
+      className="absolute left-4 top-4 z-50 flex h-9 items-center gap-2 rounded-full border bg-background pl-1.5 pr-3 text-sm font-semibold shadow-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 print:hidden"
     >
       <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background">
         <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor">
