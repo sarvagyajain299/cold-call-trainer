@@ -3,7 +3,9 @@
 Read `../PROJECT_CONTEXT.md` (in the folder above this app) first: full plan, what is built, what is left, gotchas, costs.
 
 - App: Next.js 16. Run: `npm run dev` (port 3000). Tests: `npm test`.
-- Planned next work is in `../PROJECT_SCOPE_AND_FUTURE_PLANS.md` (scorecard redesign, memory between calls, cheat sheet). It is a plan only: do not start building until the user says "start phase N". Do not start the old "step 5" work unless asked.
+- `main` is the bare-bones version (fresh start, 2026-12-21). Later features (cheat sheet, lessons, charts and more) are on the `live-cheat-sheet` branch, not on `main`.
+- Plans: `../PROJECT_SCOPE_AND_FUTURE_PLANS.md` (feature phases) and `../WHITE_LABEL_BUSINESS_PLAN.md` (business model). Plans only: do not start building until the user says "start phase N".
+- Install with `npm ci --ignore-scripts` (a plain install fails on better-sqlite3).
 
 Rules:
 1. Never print, log or commit API keys. They live in `.env.local`; env var names are fine to mention.
