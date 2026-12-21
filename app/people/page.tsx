@@ -11,17 +11,17 @@ import { ratingColour, shortDate as when } from "@/lib/format";
 function WaitingItem({ w }: { w: Waiting }) {
   const action =
     w.state === "ready" ? (
-      <Link href={`/call/${w.sessionId}`} className="rounded-full border px-3 py-1 text-xs">Start this call</Link>
+      <Link href={`/call/${w.sessionId}`} className="shrink-0 whitespace-nowrap rounded-full bg-foreground px-4 py-1.5 text-sm text-background">Start this call</Link>
     ) : w.state === "needs_scoring" ? (
-      <Link href={`/report/${w.sessionId}`} className="rounded-full border px-3 py-1 text-xs">Get the scorecard</Link>
+      <Link href={`/report/${w.sessionId}`} className="shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900">Get the scorecard</Link>
     ) : (
-      <form action={redoCall.bind(null, w.sessionId)}>
-        <button className="rounded-full border px-3 py-1 text-xs">Retry with the same person</button>
+      <form action={redoCall.bind(null, w.sessionId)} className="shrink-0">
+        <button className="shrink-0 whitespace-nowrap rounded-full border px-4 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900">Retry with the same person</button>
       </form>
     );
   return (
-    <li className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
-      <div className="min-w-0">
+    <li className="flex items-center justify-between gap-4 rounded-lg border p-4 text-sm">
+      <div className="min-w-0 flex-1">
         <p className="line-clamp-1">{w.profile}</p>
         <p className="text-xs text-zinc-500">
           {when.format(w.createdAt)} · {w.difficulty} ·{" "}
@@ -53,8 +53,8 @@ async function Everyone() {
               return (
                 <li key={p.key}>
                   <Link href={`/people/${p.key}`} className="flex items-center justify-between gap-4 rounded-lg border p-4 hover:bg-zinc-50 dark:hover:bg-zinc-900">
-                    <div className="min-w-0">
-                      <p className="font-medium">{p.persona.name}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-medium">{p.persona.name}</p>
                       <p className="line-clamp-1 text-sm text-zinc-500">
                         {p.persona.role} · {p.persona.city}
                       </p>
