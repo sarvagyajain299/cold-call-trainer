@@ -43,19 +43,20 @@ describe("groupPeople", () => {
     expect(people.map((p) => p.persona.name)).toEqual(["Karan", "Ahmed"]);
   });
 
-  it("hides people with no scorecard yet and lists them as waiting, by state", () => {
+  it("names people before their first scorecard and only lists calls with no prospect yet as waiting", () => {
     const { people, waiting } = groupPeople([
       row({ id: "ready", persona: persona("A"), status: "setup", createdAt: 1 }),
-      row({ id: "stuck", persona: persona("B"), status: "live", createdAt: 2 }),
       row({ id: "unscored", persona: persona("C"), status: "scoring", conversationId: "c9", createdAt: 3 }),
       row({ id: "unprepared", persona: null, status: "setup", createdAt: 4 }),
+      row({ id: "stuck", persona: null, status: "live", createdAt: 2 }),
     ]);
-    expect(people).toHaveLength(0);
+    expect(people.map((p) => [p.persona.name, p.scoredCount])).toEqual([
+      ["C", 0],
+      ["A", 0],
+    ]);
     expect(waiting.map((w) => [w.sessionId, w.state])).toEqual([
       ["unprepared", "ready"],
-      ["unscored", "needs_scoring"],
       ["stuck", "interrupted"],
-      ["ready", "ready"],
     ]);
   });
 

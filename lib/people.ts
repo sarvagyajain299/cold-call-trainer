@@ -16,6 +16,7 @@ export type CallSummary = {
   id: string;
   createdAt: number;
   difficulty: string;
+  status: string;
   scored: boolean;
   rating: number | null;
   conversion: number | null;
@@ -28,6 +29,7 @@ export type Person = {
   /** Newest first. Includes calls that have not been scored yet. */
   calls: CallSummary[];
   scoredCount: number;
+  /** Newest call or scorecard, used for ordering. */
   lastCalledAt: number;
   /** Any session of this person; "Call again" copies the prospect from it. */
   latestSessionId: string;
@@ -55,12 +57,12 @@ function summarize(row: CallRow): CallSummary {
     conversion = a.conversionScore;
     outcome = a.outcome;
   }
-  return { id: row.id, createdAt: row.createdAt, difficulty: row.difficulty, scored: Boolean(row.report), rating, conversion, outcome };
+  return { id: row.id, createdAt: row.createdAt, difficulty: row.difficulty, status: row.status, scored: Boolean(row.report), rating, conversion, outcome };
 }
 
 /**
- * A person appears once at least one of their calls has a scorecard, because who they are stays hidden
- * until then. Everything else is listed as waiting.
+ * Every call that already has a prospect belongs to a person, named from the start.
+ * Calls whose prospect has not been created yet are listed as waiting.
  */
 export function groupPeople(rows: CallRow[]): { people: Person[]; waiting: Waiting[] } {
   const groups = new Map<string, CallRow[]>();
@@ -84,16 +86,12 @@ export function groupPeople(rows: CallRow[]): { people: Person[]; waiting: Waiti
   for (const [key, members] of groups) {
     const newestFirst = [...members].sort((a, b) => b.createdAt - a.createdAt);
     const scored = newestFirst.filter((m) => m.report);
-    if (scored.length === 0) {
-      waiting.push(waitingFrom(newestFirst[0]));
-      continue;
-    }
     people.push({
       key,
       persona: JSON.parse(newestFirst[0].persona as string) as Persona,
       calls: newestFirst.map(summarize),
       scoredCount: scored.length,
-      lastCalledAt: scored[0].createdAt,
+      lastCalledAt: newestFirst[0].createdAt,
       latestSessionId: newestFirst[0].id,
     });
   }

@@ -15,3 +15,12 @@ export const sessionInput = z.object({
   profile: z.string().trim().min(20, "Add a bit more about the person (business, location, role)").max(4000),
   difficulty: z.enum(difficulties),
 });
+
+/** The parts of a person you can change by hand. Everything else about them stays as created. */
+export const personEditInput = z.object({
+  name: z.string().trim().min(1, "Give the person a name").max(80),
+  role: z.string().trim().min(1, "Add their role").max(120),
+  businessName: z.string().trim().min(1, "Add their business name").max(120),
+  city: z.string().trim().min(1, "Add their city").max(80),
+  country: z.string().trim().min(1, "Add their country").max(80),
+});

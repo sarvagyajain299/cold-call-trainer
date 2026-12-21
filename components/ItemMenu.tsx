@@ -21,6 +21,8 @@ type Props = {
   /** Short name for screen readers, e.g. "project Test project". */
   label: string;
   editHref?: string;
+  /** Menu text for the edit link. */
+  editLabel?: string;
   remove: DeleteInfo;
 };
 
@@ -30,7 +32,7 @@ const MENU_W = 176;
  * Wraps a list row with a "⋯" menu. Right-clicking the row opens the same menu at the pointer.
  * Delete always goes through a confirmation dialog.
  */
-export default function ItemMenu({ children, label, editHref, remove }: Props) {
+export default function ItemMenu({ children, label, editHref, editLabel = "Edit project", remove }: Props) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const menu = useRef<HTMLDivElement>(null);
   const dialog = useRef<ConfirmHandle>(null);
@@ -96,7 +98,7 @@ export default function ItemMenu({ children, label, editHref, remove }: Props) {
         >
           {editHref && (
             <Link role="menuitem" href={editHref} onClick={() => setAt(null)} className="rounded-md px-3 py-2 hover:bg-zinc-100 focus:bg-zinc-100 focus:outline-none dark:hover:bg-zinc-900 dark:focus:bg-zinc-900">
-              Edit project
+              {editLabel}
             </Link>
           )}
           <button

@@ -8,7 +8,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
-import { presetInput, sessionInput } from "@/lib/validation";
+import { personEditInput, presetInput, sessionInput } from "@/lib/validation";
+import { personaKey } from "@/lib/people";
 
 export type FormState = { error?: string } | undefined;
 
@@ -98,4 +99,43 @@ export async function deleteProject(id: string) {
   });
   await Promise.all(calls.map((c) => removeRecordings(c.id)));
   refreshLists();
+}
+
+/** All calls with one person (they share the same saved prospect). */
+function callsWithPerson(key: string) {
+  return db
+    .select({ id: sessions.id, persona: sessions.persona })
+    .from(sessions)
+    .all()
+    .filter((r) => r.persona && personaKey(r.persona) === key);
+}
+
+/** Deletes a person and every call with them. Cannot be undone. */
+export async function deletePerson(key: string) {
+  const calls = callsWithPerson(key);
+  if (calls.length === 0) return;
+  db.transaction((tx) => {
+    for (const c of calls) tx.delete(sessions).where(eq(sessions.id, c.id)).run();
+  });
+  await Promise.all(calls.map((c) => removeRecordings(c.id)));
+  refreshLists();
+}
+
+/**
+ * Renames or re-describes a person on every call with them, so future calls use the new details.
+ * Scorecards you already have keep the details they were written with.
+ */
+export async function updatePerson(key: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const parsed = personEditInput.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const calls = callsWithPerson(key);
+  if (calls.length === 0) return { error: "That person no longer exists" };
+
+  const updated = JSON.stringify({ ...JSON.parse(calls[0].persona as string), ...parsed.data });
+  db.transaction((tx) => {
+    for (const c of calls) tx.update(sessions).set({ persona: updated }).where(eq(sessions.id, c.id)).run();
+  });
+  refreshLists();
+  redirect(`/people/${personaKey(updated)}`);
 }

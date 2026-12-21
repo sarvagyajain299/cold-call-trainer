@@ -20,14 +20,18 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
   // The coach's description of who they were comes from their most recent scorecard.
   const latestScored = person.calls.find((c) => c.scored);
   const latestReport = latestScored
-    ? (JSON.parse(rows.find((r) => r.id === latestScored.id)?.report as string) as StoredReport)
+    ? (JSON.parse(
+        rows.find((r) => r.id === latestScored.id)?.report as string,
+      ) as StoredReport)
     : null;
 
   const scored = [...person.calls].reverse().filter((c) => c.scored);
   const ratings = scored.map((c) => c.rating ?? 0);
-  const best = Math.max(...ratings);
-  const change = ratings[ratings.length - 1] - ratings[0];
+  const best = ratings.length ? Math.max(...ratings) : 0;
+  const change = ratings.length ? ratings[ratings.length - 1] - ratings[0] : 0;
   const { persona } = person;
+  // A call that is set up but not dialled yet: open it rather than making another copy.
+  const notCalledYet = person.calls.find((c) => c.status === "setup");
 
   return (
     <>
@@ -35,43 +39,74 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
         <div>
           <h1 className="text-2xl font-semibold">{persona.name}</h1>
           <p className="text-zinc-500">
-            {persona.role}, {persona.businessName} · {persona.city}, {persona.country}
+            {persona.role}, {persona.businessName} · {persona.city},{" "}
+            {persona.country}
           </p>
         </div>
-        {latestReport && <p className="text-sm">{latestReport.analysis.personaReveal.whoTheyWere}</p>}
-        <form action={redoCall.bind(null, person.latestSessionId)}>
-          <button className="rounded-full bg-foreground px-4 py-1.5 text-sm text-background">
-            Call {persona.name.split(" ")[0]} again
-          </button>
-          <p className="mt-1 text-xs text-zinc-500">Same person, same mood and situation. They will not remember earlier calls.</p>
-        </form>
+        {latestReport && (
+          <p className="text-sm">
+            {latestReport.analysis.personaReveal.whoTheyWere}
+          </p>
+        )}
+        {notCalledYet ? (
+          <Link
+            href={`/call/${notCalledYet.id}`}
+            className="self-start rounded-full bg-foreground px-4 py-1.5 text-sm text-background"
+          >
+            Call {persona.name.split(" ")[0]}
+          </Link>
+        ) : (
+          <form action={redoCall.bind(null, person.latestSessionId)}>
+            <button className="rounded-full bg-foreground px-4 py-1.5 text-sm text-background">
+              Call {persona.name.split(" ")[0]} again
+            </button>
+            <p className="mt-1 text-xs text-zinc-500">
+              Same person, same mood and situation. They will not remember
+              earlier calls.
+            </p>
+          </form>
+        )}
       </header>
 
-      <section className="grid grid-cols-3 gap-3 text-center">
-        <div className="rounded-lg border p-3">
-          <p className="text-2xl font-semibold tabular-nums">{person.scoredCount}</p>
-          <p className="text-xs text-zinc-500">{person.scoredCount === 1 ? "call scored" : "calls scored"}</p>
-        </div>
-        <div className="rounded-lg border p-3">
-          <p className={`text-2xl font-semibold tabular-nums ${ratingColour(best)}`}>{best}</p>
-          <p className="text-xs text-zinc-500">best rating</p>
-        </div>
-        <div className="flex flex-col items-center justify-center rounded-lg border p-3">
-          {ratings.length >= 2 ? (
-            <>
-              <Trend ratings={ratings} />
-              <p className="text-xs text-zinc-500">
-                {change > 0 ? "up" : change < 0 ? "down" : "no change"} {change !== 0 && Math.abs(Math.round(change * 10) / 10)} since the first call
-              </p>
-            </>
-          ) : (
-            <p className="text-xs text-zinc-500">Call again to see a trend</p>
-          )}
-        </div>
-      </section>
+      {person.scoredCount > 0 && (
+        <section className="grid grid-cols-3 gap-3 text-center">
+          <div className="rounded-lg border p-3">
+            <p className="text-2xl font-semibold tabular-nums">
+              {person.scoredCount}
+            </p>
+            <p className="text-xs text-zinc-500">
+              {person.scoredCount === 1 ? "call scored" : "calls scored"}
+            </p>
+          </div>
+          <div className="rounded-lg border p-3">
+            <p
+              className={`text-2xl font-semibold tabular-nums ${ratingColour(best)}`}
+            >
+              {best}
+            </p>
+            <p className="text-xs text-zinc-500">best rating</p>
+          </div>
+          <div className="flex flex-col items-center justify-center rounded-lg border p-3">
+            {ratings.length >= 2 ? (
+              <>
+                <Trend ratings={ratings} />
+                <p className="text-xs text-zinc-500">
+                  {change > 0 ? "up" : change < 0 ? "down" : "no change"}{" "}
+                  {change !== 0 && Math.abs(Math.round(change * 10) / 10)} since
+                  the first call
+                </p>
+              </>
+            ) : (
+              <p className="text-xs text-zinc-500">Call again to see a trend</p>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Calls with {persona.name.split(" ")[0]}</h2>
+        <h2 className="text-lg font-semibold">
+          Calls with {persona.name.split(" ")[0]}
+        </h2>
         <ul className="flex flex-col gap-2">
           {person.calls.map((c) => (
             <li key={c.id}>
@@ -85,13 +120,19 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
                 </div>
                 {c.scored ? (
                   <div className="text-right">
-                    <p className={`text-lg font-semibold tabular-nums ${ratingColour(c.rating ?? 0)}`}>{c.rating}/10</p>
+                    <p
+                      className={`text-lg font-semibold tabular-nums ${ratingColour(c.rating ?? 0)}`}
+                    >
+                      {c.rating}/10
+                    </p>
                     <p className="text-xs text-zinc-500">
                       {c.conversion}% · {OUTCOMES[c.outcome ?? ""] ?? c.outcome}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-xs text-zinc-500">not scored yet</p>
+                  <p className="text-xs text-zinc-500">
+                    {c.status === "setup" ? "not called yet" : "not scored yet"}
+                  </p>
                 )}
               </Link>
             </li>
@@ -101,18 +142,28 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
 
       {latestReport && (
         <section className="rounded-lg border-2 border-foreground p-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Your focus from the latest call</p>
-          <p className="mt-1 font-medium">{latestReport.analysis.focusNextCall}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            Your focus from the latest call
+          </p>
+          <p className="mt-1 font-medium">
+            {latestReport.analysis.focusNextCall}
+          </p>
         </section>
       )}
     </>
   );
 }
 
-export default function PersonPage({ params }: { params: Promise<{ key: string }> }) {
+export default function PersonPage({
+  params,
+}: {
+  params: Promise<{ key: string }>;
+}) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10">
-      <Link href="/people" className="text-sm text-zinc-500">← All people</Link>
+      <Link href="/people" className="text-sm text-zinc-500">
+        ← All people
+      </Link>
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
         <Loaded params={params} />
       </Suspense>
