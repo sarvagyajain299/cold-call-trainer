@@ -1,14 +1,21 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { desc } from "drizzle-orm";
+import { count, desc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
+import { deleteCall, deleteProject } from "@/lib/actions";
+import DeleteButton from "@/components/DeleteButton";
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 async function Projects() {
   await connection();
   const all = db.select().from(presets).orderBy(desc(presets.createdAt)).all();
+  const callCounts = new Map(
+    db.select({ presetId: sessions.presetId, n: count() }).from(sessions).groupBy(sessions.presetId).all().map((r) => [r.presetId, r.n]),
+  );
 
   if (all.length === 0) {
     return (
@@ -31,6 +38,16 @@ async function Projects() {
           >
             Start a call
           </Link>
+          <DeleteButton
+            what="this project"
+            name={p.name}
+            details={[
+              "The project and what you saved about your offer.",
+              `${plural(callCounts.get(p.id) ?? 0, "call")} made under it, with their scorecards and recordings.`,
+            ]}
+            confirmWord="delete"
+            onConfirm={deleteProject.bind(null, p.id)}
+          />
         </li>
       ))}
     </ul>
@@ -49,13 +66,19 @@ async function RecentCalls() {
         const href = s.status === "setup" || s.status === "live" ? `/call/${s.id}` : `/report/${s.id}`;
         const label = s.status === "done" ? `scored ${rating}/10` : s.status === "scoring" ? "ready to score" : s.status === "setup" ? "not called yet" : s.status;
         return (
-          <li key={s.id}>
-            <Link href={href} className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
+          <li key={s.id} className="flex items-center gap-1">
+            <Link href={href} className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
               <span className="line-clamp-1">{s.profile}</span>
               <span className="shrink-0 text-zinc-500">
                 {s.difficulty} · {label}
               </span>
             </Link>
+            <DeleteButton
+              what="this call"
+              name={s.profile}
+              details={["The call, its transcript and scorecard.", "Your recording of the call."]}
+              onConfirm={deleteCall.bind(null, s.id)}
+            />
           </li>
         );
       })}

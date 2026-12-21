@@ -1,6 +1,8 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { rm } from "node:fs/promises";
+import path from "node:path";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -49,4 +51,40 @@ export async function createSession(_prev: FormState, formData: FormData): Promi
   const id = randomUUID();
   db.insert(sessions).values({ id, createdAt: Date.now(), ...parsed.data }).run();
   redirect(`/call/${id}`);
+}
+
+// Deletes the files a call left on disk. The id is a UUID from our database, so the path stays in the folder.
+async function removeRecordings(id: string) {
+  const dir = path.join(process.cwd(), "recordings");
+  await Promise.all(
+    [`${id}.webm`, `${id}.voice.json`].map((f) => rm(path.join(dir, f), { force: true })),
+  );
+}
+
+function refreshLists() {
+  revalidatePath("/");
+  revalidatePath("/calls");
+  revalidatePath("/people");
+}
+
+/** Deletes one call: its scorecard, transcript and recording. Cannot be undone. */
+export async function deleteCall(id: string) {
+  const row = db.select({ id: sessions.id }).from(sessions).where(eq(sessions.id, id)).get();
+  if (!row) return;
+  db.delete(sessions).where(eq(sessions.id, row.id)).run();
+  await removeRecordings(row.id);
+  refreshLists();
+}
+
+/** Deletes a project and every call made under it. Cannot be undone. */
+export async function deleteProject(id: string) {
+  const project = db.select({ id: presets.id }).from(presets).where(eq(presets.id, id)).get();
+  if (!project) return;
+  const calls = db.select({ id: sessions.id }).from(sessions).where(eq(sessions.presetId, project.id)).all();
+  db.transaction((tx) => {
+    tx.delete(sessions).where(eq(sessions.presetId, project.id)).run();
+    tx.delete(presets).where(eq(presets.id, project.id)).run();
+  });
+  await Promise.all(calls.map((c) => removeRecordings(c.id)));
+  refreshLists();
 }
