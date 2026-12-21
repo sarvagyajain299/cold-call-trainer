@@ -73,12 +73,12 @@ async function RecentCalls() {
         const href = s.status === "setup" || s.status === "live" ? `/call/${s.id}` : `/report/${s.id}`;
         const label = s.status === "done" ? `scored ${rating}/10` : s.status === "scoring" ? "ready to score" : s.status === "setup" ? "not called yet" : s.status;
         return (
-          <li key={s.id}>
+          <li key={s.id} className="rounded-lg border pr-2 hover:bg-zinc-50 dark:hover:bg-zinc-900">
             <ItemMenu
               label={`call ${s.profile}`}
               remove={{ what: "this call", name: s.profile, details: ["The call, its transcript and scorecard.", "Your recording of the call."], onConfirm: deleteCall.bind(null, s.id) }}
             >
-              <Link href={href} className="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
+              <Link href={href} className="flex items-center justify-between gap-3 p-3 text-sm">
                 <span className="line-clamp-1">{s.profile}</span>
                 <span className="shrink-0 text-zinc-500">
                   {s.difficulty} · {label}

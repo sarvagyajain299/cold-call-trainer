@@ -42,12 +42,12 @@ async function AllCalls() {
         const report = s.report ? (JSON.parse(s.report) as StoredReport) : null;
         const href = s.status === "setup" || s.status === "live" ? `/call/${s.id}` : `/report/${s.id}`;
         return (
-          <li key={s.id}>
+          <li key={s.id} className="rounded-lg border pr-2 hover:bg-zinc-50 dark:hover:bg-zinc-900">
             <ItemMenu
               label={`call ${report ? `${report.persona.name}, ${report.persona.role}` : s.profile}`}
               remove={{ what: "this call", name: report ? `${report.persona.name}, ${report.persona.role}` : s.profile, details: ["The call, its transcript and scorecard.", "Your recording of the call."], onConfirm: deleteCall.bind(null, s.id) }}
             >
-              <Link href={href} className="flex items-center justify-between gap-4 rounded-lg border p-3 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-900">
+              <Link href={href} className="flex items-center justify-between gap-4 p-3 text-sm">
                 <div className="min-w-0">
                   <p className="line-clamp-1 font-medium">{report ? `${report.persona.name}, ${report.persona.role}` : s.profile}</p>
                   <p className="line-clamp-1 text-zinc-500">
