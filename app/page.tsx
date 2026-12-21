@@ -20,14 +20,14 @@ async function Projects() {
   return (
     <ul className="flex flex-col gap-2">
       {all.map((p) => (
-        <li key={p.id} className="flex items-center justify-between rounded-lg border p-4">
-          <div>
-            <p className="font-medium">{p.name}</p>
+        <li key={p.id} className="flex items-center justify-between gap-4 rounded-lg border p-4">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">{p.name}</p>
             <p className="line-clamp-1 text-sm text-zinc-500">{p.offer}</p>
           </div>
           <Link
             href={`/session/new?preset=${p.id}`}
-            className="rounded-full bg-foreground px-4 py-1.5 text-sm text-background"
+            className="shrink-0 whitespace-nowrap rounded-full bg-foreground px-4 py-1.5 text-sm text-background"
           >
             Start a call
           </Link>
