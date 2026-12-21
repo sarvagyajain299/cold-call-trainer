@@ -16,7 +16,7 @@
     "@google/genai": "^2.31.0",
     "better-sqlite3": "^13.0.3",
     "drizzle-orm": "^0.45.4",
-    "next": "16.4.3",
+    "next": "16.5.3",
     "pitchy": "^4.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -30,7 +30,7 @@
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.12"
