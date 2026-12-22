@@ -3,7 +3,7 @@ import { z } from "zod";
 import { recordCost } from "@/lib/costStore";
 import { geminiCostUsd } from "@/lib/prices";
 
-export const toneSchema = z.object({
+const toneSchema = z.object({
   energy: z.number().describe("0-10: vocal energy and liveliness"),
   confidence: z.number().describe("0-10: sounds sure of themselves versus nervous or hesitant"),
   warmth: z.number().describe("0-10: friendly, human, smiling voice versus cold or scripted"),
@@ -11,14 +11,28 @@ export const toneSchema = z.object({
   summary: z.string().describe("Two or three sentences on overall delivery"),
   observations: z.array(
     z.object({
-      timeSecs: z.number().describe("Seconds from the start of the recording"),
+      time: z.string().describe("When you hear it, as minutes:seconds from the start of the recording, e.g. 0:07 or 2:45"),
       kind: z.enum(["strength", "issue"]),
       note: z.string().describe("What you hear in the voice at this moment, e.g. 'trails off', 'rushed', 'warm and smiling'"),
     }),
   ),
 });
 
-export type Tone = z.infer<typeof toneSchema>;
+type Heard = z.infer<typeof toneSchema>;
+export type Tone = Omit<Heard, "observations"> & { observations: { timeSecs: number; kind: "strength" | "issue"; note: string }[] };
+
+/**
+ * Gemini thinks in minutes:seconds. Asked for plain seconds it wrote 2:45 as 245, so it now gives the clock time
+ * and we convert it. A note whose time cannot be read, or falls after the call ended, is left out.
+ */
+export function withSeconds(heard: Heard, durationSecs: number): Tone {
+  const observations = heard.observations.flatMap(({ time, ...note }) => {
+    const clock = /^(\d{1,3}):([0-5]\d)$/.exec(time.trim());
+    const timeSecs = clock ? Number(clock[1]) * 60 + Number(clock[2]) : Infinity;
+    return timeSecs <= durationSecs + 2 ? [{ timeSecs, ...note }] : [];
+  });
+  return { ...heard, observations };
+}
 
 /** Why there are no tone notes, in words for the scorecard. */
 export function toneProblem(err: unknown): string {
@@ -35,9 +49,9 @@ const PROMPT = `You are an expert voice and sales coach listening to a recording
 The recording contains ONLY the trainee's microphone (the person they called is not audible). Gaps are the prospect speaking.
 The trainee is an Indian English speaker calling business owners, and worries that they mumble.
 Judge the VOICE, not the sales content: energy, confidence, warmth, enthusiasm versus flatness, nervousness, rushing, trailing off, apologetic tone, sounding scripted, and how easy they are to follow on a phone line.
-Give 4 to 10 timestamped observations, a mix of strengths and issues, using seconds from the start of the recording. Be specific and honest.`;
+Give 4 to 10 timestamped observations, a mix of strengths and issues, giving each time as minutes:seconds from the start of the recording. Be specific and honest.`;
 
-export async function analyzeTone(audio: Buffer, sessionId: string): Promise<Tone> {
+export async function analyzeTone(audio: Buffer, sessionId: string, durationSecs: number): Promise<Tone> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   const ai = new GoogleGenAI({ apiKey: key });
@@ -61,7 +75,7 @@ export async function analyzeTone(audio: Buffer, sessionId: string): Promise<Ton
         costUsd: geminiCostUsd(servedBy, res.usageMetadata) ?? geminiCostUsd(model, res.usageMetadata),
         estimate: true,
       });
-      return toneSchema.parse(JSON.parse(res.text ?? ""));
+      return withSeconds(toneSchema.parse(JSON.parse(res.text ?? "")), durationSecs);
     } catch (err) {
       lastError = err;
       console.error(`tone analysis failed on ${model}`, err);

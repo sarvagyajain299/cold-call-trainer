@@ -6,6 +6,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { ACCENT_LABELS } from "@/lib/accents";
 import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import { personEditInput, presetInput, sessionInput } from "@/lib/validation";
@@ -62,8 +63,12 @@ export async function createSession(_prev: FormState, formData: FormData): Promi
   const parsed = sessionInput.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
+  const { accent, ...call } = parsed.data;
+  // A chosen accent is part of what you know about the person, so it goes in the profile.
+  if (accent !== "auto") call.profile += `\nAccent: ${ACCENT_LABELS[accent]}`;
+
   const id = randomUUID();
-  db.insert(sessions).values({ id, createdAt: Date.now(), ...parsed.data }).run();
+  db.insert(sessions).values({ id, createdAt: Date.now(), ...call }).run();
   redirect(`/call/${id}`);
 }
 

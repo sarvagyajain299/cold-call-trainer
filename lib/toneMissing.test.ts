@@ -4,7 +4,7 @@ const askClaude = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/askClaude", () => ({ askClaude }));
 
 import { analyzeCall, evidenceSchema, unheardEvidenceSchema, type ReportInput } from "@/lib/report";
-import { toneProblem } from "@/lib/tone";
+import { toneProblem, withSeconds } from "@/lib/tone";
 
 const verdict = {
   headline: "h", overallRating: 4, conversionScore: 50, conversionReasoning: "", outcome: "info_requested", wins: [], topFixes: [],
@@ -29,6 +29,19 @@ async function run(over: Partial<ReportInput>, voice: object) {
 
 beforeEach(() => {
   askClaude.mockReset();
+});
+
+describe("withSeconds", () => {
+  const at = (...times: string[]) =>
+    withSeconds({ ...tone, observations: times.map((time) => ({ time, kind: "issue" as const, note: "n" })) }, 230).observations.map((o) => o.timeSecs);
+
+  it("turns clock times into seconds", () => {
+    expect(at("0:07", "2:45", " 03:20 ")).toEqual([7, 165, 200]);
+  });
+
+  it("leaves out times it cannot read or that fall after the call", () => {
+    expect(at("245", "about 1 min", "1:75", "5:20", "1:00")).toEqual([60]);
+  });
 });
 
 describe("tone that nothing listened to", () => {

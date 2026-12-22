@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ACCENTS, ACCENT_LABELS } from "@/lib/accents";
 import { createSession } from "@/lib/actions";
 import type { Preset } from "@/db/schema";
 
@@ -35,6 +36,15 @@ export function SessionForm({ presets, selected }: { presets: Preset[]; selected
           <option value="easy">Easy: friendly, some patience</option>
           <option value="realistic">Realistic: like a normal day of calls</option>
           <option value="brutal">Brutal: busy, sceptical, quick to hang up</option>
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-sm">
+        Accent
+        <select name="accent" defaultValue="auto" className={field}>
+          <option value="auto">Automatic: whatever fits the person</option>
+          {ACCENTS.map((a) => (
+            <option key={a} value={a}>{ACCENT_LABELS[a]}</option>
+          ))}
         </select>
       </label>
       {state?.error && <p role="alert" className="text-sm text-red-600">{state.error}</p>}

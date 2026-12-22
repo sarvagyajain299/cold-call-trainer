@@ -94,7 +94,7 @@ async function buildAndSave(sessionId: string): Promise<void> {
   // Slow, independent jobs run together. A failure in one only removes that section.
   let toneMissing: string | null = audio ? null : "There was no recording to listen to.";
   const listen = (recording: Buffer) =>
-    analyzeTone(recording, session.id).catch((err) => {
+    analyzeTone(recording, session.id, transcript.durationSecs).catch((err) => {
       toneMissing = toneProblem(err);
       throw err;
     });

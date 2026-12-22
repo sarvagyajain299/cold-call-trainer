@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ACCENTS } from "@/lib/accents";
 
 export const presetInput = z.object({
   name: z.string().trim().min(1, "Give the project a name").max(80),
@@ -14,6 +15,7 @@ export const sessionInput = z.object({
   presetId: z.string().min(1, "Pick a project"),
   profile: z.string().trim().min(20, "Add a bit more about the person (business, location, role)").max(4000),
   difficulty: z.enum(difficulties),
+  accent: z.enum(["auto", ...ACCENTS]).default("auto"),
 });
 
 /** The parts of a person you can change by hand. Everything else about them stays as created. */

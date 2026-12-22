@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { sessions } from "@/db/schema";
 import { buildAgentPrompt, type Difficulty, type Persona } from "@/lib/persona";
-import { pickVoice } from "@/lib/voices";
+import { usableVoice } from "@/lib/voices";
 
 const body = z.object({ sessionId: z.string().min(1) });
 
@@ -25,10 +25,12 @@ export async function POST(request: Request) {
   const persona = JSON.parse(session.persona) as Persona;
   const difficulty = session.difficulty as Difficulty;
 
-  const urlRes = await fetch(
-    `https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agentId)}`,
-    { headers: { "xi-api-key": apiKey } },
-  );
+  const [urlRes, voiceId] = await Promise.all([
+    fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agentId)}`, {
+      headers: { "xi-api-key": apiKey },
+    }),
+    usableVoice(persona, apiKey),
+  ]);
   if (!urlRes.ok) {
     console.error("elevenlabs signed url failed", urlRes.status);
     return Response.json({ error: "Could not open the call line." }, { status: 502 });
@@ -55,7 +57,7 @@ export async function POST(request: Request) {
         prompt: { prompt: buildAgentPrompt(persona, difficulty) },
         language: "en",
       },
-      tts: { voiceId: pickVoice(persona) },
+      tts: { voiceId },
     },
   });
 }

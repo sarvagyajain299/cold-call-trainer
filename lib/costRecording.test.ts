@@ -65,13 +65,13 @@ describe("analyzeTone", () => {
   it("records both models when the first is billed but its answer is unusable", async () => {
     generateContent.mockResolvedValueOnce({ text: "not json", usageMetadata, modelVersion: "gemini-3.6-flash" });
     generateContent.mockResolvedValueOnce({ text: JSON.stringify(tone), usageMetadata, modelVersion: "gemini-3.5-flash-lite" });
-    expect(await analyzeTone(Buffer.from("x"), "s1")).toEqual(tone);
+    expect(await analyzeTone(Buffer.from("x"), "s1", 60)).toEqual(tone);
     expect(rows().map((r) => r.model)).toEqual(["gemini-3.6-flash", "gemini-3.5-flash-lite"]);
     expect(rows().every((r) => (r.costUsd ?? 0) > 0)).toBe(true);
   });
   it("records nothing for a request that was rejected", async () => {
     generateContent.mockRejectedValue(new Error("API key not valid"));
-    await expect(analyzeTone(Buffer.from("x"), "s1")).rejects.toThrow();
+    await expect(analyzeTone(Buffer.from("x"), "s1", 60)).rejects.toThrow();
     expect(rows()).toHaveLength(0);
   });
 });
