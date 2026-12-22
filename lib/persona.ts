@@ -113,6 +113,9 @@ Be honest about fit: if the dials say the offer is a poor fit, the person truly 
 Emotions must be human and causal: a reason sits behind each mood, and it shapes how the call goes. Do not make them cartoonishly rude or endlessly polite.
 Give 2 to 4 objections that arise from this person's real situation, not generic scripts.`;
 
+// Where the trainee calls from. Onboarding will ask each user; until then there is only one.
+const CALLER_LOCATION = "Dubai, United Arab Emirates";
+
 export type PastPersona = { name: string; role: string; city: string; situation: string; mood: string };
 
 export async function generatePersona(args: {
@@ -141,7 +144,7 @@ ${profile}
 - Mood on picking up: ${dials.mood} (-5 awful, +5 great)
 - Attention available: ${dials.attention}
 - Honest fit of the offer for this person: ${dials.offerFit}
-The trainee is calling from outside the prospect's country and may have an accent unfamiliar to them.
+The trainee is based in, and calling from, ${CALLER_LOCATION}. If the prospect is in the same country, this is an ordinary local call from a local number: they must not assume the caller is abroad or offshore. If the prospect is in another country, it is an international call. Judge how familiar the trainee's Indian accent is to them from where they live and who they deal with.
 
 # Avoid repeating these recent prospects (different people, places, situations, moods)
 ${recent.length ? recent.map((p) => `- ${p.name}, ${p.role}, ${p.city}; ${p.situation}; ${p.mood}`).join("\n") : "none yet"}

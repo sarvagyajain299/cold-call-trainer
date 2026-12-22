@@ -33,7 +33,7 @@ const MODELS = ["gemini-3.6-flash", "gemini-2.5-flash"];
 
 const PROMPT = `You are an expert voice and sales coach listening to a recording of a trainee making a practice cold call.
 The recording contains ONLY the trainee's microphone (the person they called is not audible). Gaps are the prospect speaking.
-The trainee is an Indian English speaker calling business owners abroad, and worries that they mumble.
+The trainee is an Indian English speaker calling business owners, and worries that they mumble.
 Judge the VOICE, not the sales content: energy, confidence, warmth, enthusiasm versus flatness, nervousness, rushing, trailing off, apologetic tone, sounding scripted, and how easy they are to follow on a phone line.
 Give 4 to 10 timestamped observations, a mix of strengths and issues, using seconds from the start of the recording. Be specific and honest.`;
 

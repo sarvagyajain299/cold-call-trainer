@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 // persona.ts creates an Anthropic client at import time; keep the test offline.
 vi.mock("@/lib/anthropic", () => ({ anthropic: {}, PERSONA_MODEL: "test" }));
+const askClaude = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/askClaude", () => ({ askClaude }));
 
-import { buildAgentPrompt, personaSchema, rollDials, type Persona } from "./persona";
+import { buildAgentPrompt, generatePersona, personaSchema, rollDials, type Persona } from "./persona";
 
 const persona: Persona = {
   name: "Sarah Collins",
@@ -59,6 +61,18 @@ describe("rollDials", () => {
       expect(d.mood).toBeGreaterThanOrEqual(-5);
       expect(d.mood).toBeLessThanOrEqual(5);
     }
+  });
+});
+
+describe("generatePersona", () => {
+  it("says where the trainee calls from instead of always calling it a foreign call", async () => {
+    askClaude.mockResolvedValue(persona);
+    const preset = { id: "p", name: "Websites", offer: "Websites", price: "", idealCustomer: "", callGoal: "Send a preview", createdAt: 1 };
+    await generatePersona({ sessionId: "s", preset, profile: "Cleaning company in Dubai", difficulty: "realistic", dials: rollDials("realistic"), recent: [] });
+    const { content } = askClaude.mock.calls[0][0] as { content: string };
+    expect(content).toContain("calling from, Dubai, United Arab Emirates");
+    expect(content).toContain("ordinary local call");
+    expect(content).not.toContain("outside the prospect's country");
   });
 });
 
