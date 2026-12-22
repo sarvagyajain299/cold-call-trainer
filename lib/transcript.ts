@@ -1,3 +1,5 @@
+import { readVoiceBilling, type VoiceBilling } from "@/lib/costs";
+
 export type Turn = {
   role: "trainee" | "prospect";
   text: string;
@@ -39,15 +41,24 @@ export function toTurns(items: ApiTurn[]): Turn[] {
   return turns;
 }
 
-export async function fetchTranscript(conversationId: string): Promise<{ turns: Turn[]; durationSecs: number; endedBy: string }> {
+/** The conversation as ElevenLabs stored it: transcript, call facts and cost. Reading it is free. */
+export async function fetchConversation(conversationId: string, signal?: AbortSignal): Promise<unknown> {
   const key = process.env.ELEVENLABS_API_KEY;
   if (!key) throw new Error("ELEVENLABS_API_KEY is not set");
 
   const res = await fetch(`https://api.elevenlabs.io/v1/convai/conversations/${encodeURIComponent(conversationId)}`, {
     headers: { "xi-api-key": key },
+    signal,
   });
   if (!res.ok) throw new Error(`ElevenLabs transcript request failed (${res.status})`);
-  const data = (await res.json()) as {
+  return res.json();
+}
+
+export async function fetchTranscript(
+  conversationId: string,
+): Promise<{ turns: Turn[]; durationSecs: number; endedBy: string; billing: VoiceBilling }> {
+  const raw = await fetchConversation(conversationId);
+  const data = raw as {
     transcript?: ApiTurn[];
     metadata?: { call_duration_secs?: number; termination_reason?: string };
   };
@@ -56,6 +67,7 @@ export async function fetchTranscript(conversationId: string): Promise<{ turns: 
     turns: toTurns(data.transcript ?? []),
     durationSecs: data.metadata?.call_duration_secs ?? 0,
     endedBy: data.metadata?.termination_reason ?? "unknown",
+    billing: readVoiceBilling(raw),
   };
 }
 

@@ -2,8 +2,9 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { sessions } from "@/db/schema";
+import { noteCallEnded } from "@/lib/costStore";
 
-const body = z.object({ conversationId: z.string().min(1) });
+const body = z.object({ conversationId: z.string().min(1), durationSecs: z.number().min(0).optional() });
 
 export async function POST(request: Request, ctx: RouteContext<"/api/call/[id]/end">) {
   const { id } = await ctx.params;
@@ -16,6 +17,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/call/[id]/e
     .where(eq(sessions.id, id))
     .run();
   if (result.changes === 0) return Response.json({ error: "Session not found" }, { status: 404 });
+  noteCallEnded(id, parsed.data.conversationId, parsed.data.durationSecs ?? null);
 
   return Response.json({ ok: true });
 }

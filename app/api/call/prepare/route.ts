@@ -39,6 +39,7 @@ async function ensurePersona(sessionId: string): Promise<{ ok: true } | { ok: fa
   if (!job) {
     job = (async () => {
       const persona = await generatePersona({
+        sessionId,
         preset,
         profile: session.profile,
         difficulty,

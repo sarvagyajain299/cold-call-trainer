@@ -10,6 +10,7 @@ import { db } from "@/lib/db";
 import { presets, sessions } from "@/db/schema";
 import { personEditInput, presetInput, sessionInput } from "@/lib/validation";
 import { personaKey } from "@/lib/people";
+import { notePersonReused } from "@/lib/costStore";
 
 export type FormState = { error?: string } | undefined;
 
@@ -52,6 +53,7 @@ export async function redoCall(sourceId: string) {
       createdAt: Date.now(),
     })
     .run();
+  notePersonReused(id);
   revalidatePath("/calls");
   redirect(`/call/${id}`);
 }

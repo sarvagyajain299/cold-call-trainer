@@ -9,6 +9,9 @@ import { redoCall } from "@/lib/actions";
 import { Trend } from "@/components/Trend";
 import { dateTime, OUTCOMES, ratingColour } from "@/lib/format";
 import type { StoredReport } from "@/lib/scoring";
+import { costsByCall } from "@/lib/costStore";
+import { totalLabel } from "@/lib/costs";
+import { CostRefresh } from "@/components/CostRefresh";
 
 async function Loaded({ params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
@@ -34,6 +37,7 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
   const notCalledYet = person.calls.find((c) => c.status === "setup");
   // Only calls actually dialled belong in the list.
   const dialled = person.calls.filter((c) => c.status !== "setup");
+  const costs = costsByCall(rows.filter((r) => dialled.some((c) => c.id === r.id)));
 
   return (
     <>
@@ -115,6 +119,7 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
             Calls with {persona.name.split(" ")[0]}
           </h2>
           <ul className="flex flex-col gap-2">
+            {[...costs.values()].some((c) => c.pending) && <CostRefresh />}
             {dialled.map((c) => (
               <li key={c.id}>
                 <Link
@@ -127,21 +132,26 @@ async function Loaded({ params }: { params: Promise<{ key: string }> }) {
                     </p>
                     <p className="text-xs text-zinc-500">{c.difficulty}</p>
                   </div>
-                  {c.scored ? (
-                    <div className="text-right">
-                      <p
-                        className={`text-lg font-semibold tabular-nums ${ratingColour(c.rating ?? 0)}`}
-                      >
-                        {c.rating}/10
-                      </p>
-                      <p className="text-xs text-zinc-500">
-                        {c.conversion}% ·{" "}
-                        {OUTCOMES[c.outcome ?? ""] ?? c.outcome}
-                      </p>
-                    </div>
-                  ) : (
-                    <p className="text-xs text-zinc-500">not scored yet</p>
-                  )}
+                  <div className="shrink-0 text-right">
+                    {c.scored ? (
+                      <>
+                        <p
+                          className={`text-lg font-semibold tabular-nums ${ratingColour(c.rating ?? 0)}`}
+                        >
+                          {c.rating}/10
+                        </p>
+                        <p className="text-xs text-zinc-500">
+                          {c.conversion}% ·{" "}
+                          {OUTCOMES[c.outcome ?? ""] ?? c.outcome}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-xs text-zinc-500">not scored yet</p>
+                    )}
+                    <p className="text-xs text-zinc-500">
+                      {totalLabel(costs.get(c.id)!.total)}
+                    </p>
+                  </div>
                 </Link>
               </li>
             ))}

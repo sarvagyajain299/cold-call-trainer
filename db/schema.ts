@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
 
 export const presets = sqliteTable("presets", {
   id: text("id").primaryKey(),
@@ -21,6 +21,23 @@ export const sessions = sqliteTable("sessions", {
   report: text("report"), // JSON
   selfReview: text("self_review"),
   createdAt: integer("created_at").notNull(),
+});
+
+// One row per paid request. Deleted with its call (see lib/db.ts).
+export const costs = sqliteTable("call_costs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  sessionId: text("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
+  part: text("part").notNull(), // person | voice | scorecard | speech
+  provider: text("provider").notNull(), // anthropic | elevenlabs | deepgram | gemini | reused
+  model: text("model"),
+  externalId: text("external_id").unique(), // ElevenLabs conversation id
+  usage: text("usage"), // JSON: the usage the provider returned
+  costUsd: real("cost_usd"), // null = not known
+  estimate: integer("estimate", { mode: "boolean" }).notNull(),
+  pending: integer("pending", { mode: "boolean" }).notNull().default(false), // the provider's figure is on its way
+  note: text("note"),
+  createdAt: integer("created_at").notNull(),
+  updatedAt: integer("updated_at").notNull(),
 });
 
 export type Preset = typeof presets.$inferSelect;

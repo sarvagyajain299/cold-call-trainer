@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { anthropic, PERSONA_MODEL } from "@/lib/anthropic";
+import { askClaude } from "@/lib/askClaude";
 import { RUBRIC, SCORING_GUIDE } from "@/lib/rubric";
 import { formatTranscript, type Turn } from "@/lib/transcript";
 import { keepVerified } from "@/lib/reportVerify";
@@ -149,6 +148,7 @@ ${RUBRIC}
 ${SCORING_GUIDE}`;
 
 export type ReportInput = {
+  sessionId: string;
   preset: Preset;
   profile: string;
   persona: Persona;
@@ -204,18 +204,16 @@ Per trainee turn: ${input.perTurn.map((p) => `${p.t}s ${p.wpm}wpm/${p.words}w${p
 ${input.selfReview?.trim() || "(none given)"}`;
 }
 
-async function ask<S extends z.ZodType>(schema: S, context: string, task: string): Promise<z.infer<S>> {
-  const res = await anthropic.messages.parse({
-    model: PERSONA_MODEL,
-    max_tokens: 12000,
+function ask<S extends z.ZodType>(sessionId: string, schema: S, context: string, task: string): Promise<z.infer<S>> {
+  return askClaude({
+    sessionId,
+    part: "scorecard",
+    schema,
+    effort: "high",
+    maxTokens: 12000,
     system: SYSTEM,
-    messages: [{ role: "user", content: `${context}\n\n# Your task\n${task}` }],
-    output_config: { effort: "high", format: zodOutputFormat(schema) },
+    content: `${context}\n\n# Your task\n${task}`,
   });
-  if (res.stop_reason === "refusal" || !res.parsed_output) {
-    throw new Error("The coach did not return a valid report");
-  }
-  return res.parsed_output as z.infer<S>;
 }
 
 export async function analyzeCall(input: ReportInput): Promise<Analysis> {
@@ -223,11 +221,13 @@ export async function analyzeCall(input: ReportInput): Promise<Analysis> {
 
   const [verdict, evidence] = await Promise.all([
     ask(
+      input.sessionId,
       verdictSchema,
       context,
       "Give the verdict: ratings, conversion score, what worked, the three most important fixes, ONE focus for the next call, the six stage scores, goal clarity, call control and cultural fit. Include feedback on the trainee's own review if one was given.",
     ),
     ask(
+      input.sessionId,
       evidenceSchema,
       context,
       "Give the evidence: the most instructive moments (each with an exact quote), every objection and how it was handled, any buying signals that were missed, the voice assessment (blend the measurements and the listener's notes), and the reveal of who the prospect really was and how they felt. Quotes must be copied exactly from the transcript.",

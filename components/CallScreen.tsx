@@ -72,6 +72,7 @@ export function CallScreen(props: Props) {
   const [lineUsed, setLineUsed] = useState(false);
 
   const conversationId = useRef<string | null>(null);
+  const connectedAt = useRef<number | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
@@ -90,6 +91,7 @@ export function CallScreen(props: Props) {
   const saveCall = useCallback(async () => {
     if (finished.current) return;
     finished.current = true;
+    const durationSecs = connectedAt.current === null ? undefined : (performance.now() - connectedAt.current) / 1000;
 
     const rec = recorder.current;
     const stopped = new Promise<void>((resolve) => {
@@ -120,7 +122,7 @@ export function CallScreen(props: Props) {
         await fetch(`/api/call/${props.sessionId}/end`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ conversationId: conversationId.current }),
+          body: JSON.stringify({ conversationId: conversationId.current, durationSecs }),
         });
       }
     } catch (err) {
@@ -177,6 +179,13 @@ export function CallScreen(props: Props) {
     <ConversationProvider
       onConnect={({ conversationId: id }) => {
         conversationId.current = id;
+        connectedAt.current = performance.now();
+        // Not awaited: this only remembers the call for its cost, and must never hold up the call itself.
+        void fetch(`/api/call/${props.sessionId}/connected`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ conversationId: id }),
+        }).catch(() => undefined);
         if (stream.current) {
           const rec = new MediaRecorder(stream.current, { mimeType: "audio/webm;codecs=opus" });
           rec.ondataavailable = (e) => e.data.size > 0 && chunks.current.push(e.data);

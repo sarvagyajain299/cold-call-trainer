@@ -7,6 +7,9 @@ import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
 import { deleteCall } from "@/lib/actions";
 import ItemMenu from "@/components/ItemMenu";
+import { costsByCall } from "@/lib/costStore";
+import { totalLabel } from "@/lib/costs";
+import { CostRefresh } from "@/components/CostRefresh";
 
 const OUTCOMES: Record<string, string> = {
   meeting_booked: "Meeting booked",
@@ -43,8 +46,10 @@ async function AllCalls() {
       </p>
     );
 
+  const costs = costsByCall(rows.map((r) => r.s));
   return (
     <ul className="flex flex-col gap-2">
+      {[...costs.values()].some((c) => c.pending) && <CostRefresh />}
       {rows.map(({ s, projectName }) => {
         const report = s.report ? (JSON.parse(s.report) as StoredReport) : null;
         const href = s.status === "setup" || s.status === "live" ? `/call/${s.id}` : `/report/${s.id}`;
@@ -76,6 +81,7 @@ async function AllCalls() {
                       {s.status === "setup" ? "not called yet" : s.status === "scoring" ? "ready to score" : s.status}
                     </p>
                   )}
+                  <p className="text-xs text-zinc-500">{totalLabel(costs.get(s.id)!.total)}</p>
                 </div>
               </Link>
             </ItemMenu>

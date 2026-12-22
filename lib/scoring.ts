@@ -9,6 +9,7 @@ import { transcribeWords } from "@/lib/deepgram";
 import { analyzeTone, type Tone } from "@/lib/tone";
 import { summarizeSpeech, windowSpeech, type DgWord, type SpeechSummary } from "@/lib/speechMetrics";
 import { summarizeVoice, type VoiceSample, type VoiceSummary } from "@/lib/voiceMetrics";
+import { recordVoiceBilling } from "@/lib/costStore";
 import { analyzeCall, verifyAnalysis, type Analysis } from "@/lib/report";
 
 export type StoredReport = {
@@ -82,14 +83,16 @@ async function buildAndSave(sessionId: string): Promise<void> {
     readOptional(path.join(recordings(), `${session.id}.voice.json`)),
   ]);
 
+  recordVoiceBilling(session.id, session.conversationId, transcript.billing);
+
   if (!transcript.turns.some((t) => t.role === "trainee")) {
     throw new Error("You did not say anything on this call, so there is nothing to score.");
   }
 
   // Slow, independent jobs run together. A failure in one only removes that section.
   const [words, tone] = await Promise.all([
-    audio ? settled("speech analysis", transcribeWords(audio)) : Promise.resolve(null),
-    audio ? settled("tone analysis", analyzeTone(audio)) : Promise.resolve(null),
+    audio ? settled("speech analysis", transcribeWords(audio, session.id)) : Promise.resolve(null),
+    audio ? settled("tone analysis", analyzeTone(audio, session.id)) : Promise.resolve(null),
   ]);
 
   const speech = words && words.length ? summarizeSpeech(words) : null;
@@ -106,6 +109,7 @@ async function buildAndSave(sessionId: string): Promise<void> {
     });
 
   const raw = await analyzeCall({
+    sessionId: session.id,
     preset,
     profile: session.profile,
     persona,

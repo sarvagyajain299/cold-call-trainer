@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
-import { anthropic, PERSONA_MODEL } from "@/lib/anthropic";
+import { askClaude } from "@/lib/askClaude";
 import type { Preset } from "@/db/schema";
 
 export type Difficulty = "easy" | "realistic" | "brutal";
@@ -117,6 +116,7 @@ Give 2 to 4 objections that arise from this person's real situation, not generic
 export type PastPersona = { name: string; role: string; city: string; situation: string; mood: string };
 
 export async function generatePersona(args: {
+  sessionId: string;
   preset: Preset;
   profile: string;
   difficulty: Difficulty;
@@ -148,18 +148,15 @@ ${recent.length ? recent.map((p) => `- ${p.name}, ${p.role}, ${p.city}; ${p.situ
 
 Create the prospect.`;
 
-  const res = await anthropic.messages.parse({
-    model: PERSONA_MODEL,
-    max_tokens: 8000,
+  return askClaude({
+    sessionId: args.sessionId,
+    part: "person",
+    schema: personaSchema,
+    effort: "low",
+    maxTokens: 8000,
     system: GENERATOR_SYSTEM,
-    messages: [{ role: "user", content: user }],
-    output_config: { effort: "low", format: zodOutputFormat(personaSchema) },
+    content: user,
   });
-
-  if (res.stop_reason === "refusal" || !res.parsed_output) {
-    throw new Error("Persona generation did not return a valid prospect");
-  }
-  return res.parsed_output;
 }
 
 /* ---------- Live-call system prompt for the ElevenLabs agent ---------- */

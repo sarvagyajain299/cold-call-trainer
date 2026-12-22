@@ -8,6 +8,8 @@ import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
 import { GenerateReport } from "@/components/GenerateReport";
 import { ReportView } from "@/components/ReportView";
+import { CostSection } from "@/components/CostSection";
+import { costsByCall } from "@/lib/costStore";
 
 async function Loaded({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,14 +18,19 @@ async function Loaded({ params }: { params: Promise<{ id: string }> }) {
   if (!session) notFound();
   const preset = db.select().from(presets).where(eq(presets.id, session.presetId)).get();
 
+  const cost = costsByCall([session]).get(session.id)!;
+
   if (session.report) {
     return (
-      <ReportView
-        sessionId={session.id}
-        projectName={preset?.name ?? ""}
-        callGoal={preset?.callGoal ?? ""}
-        report={JSON.parse(session.report) as StoredReport}
-      />
+      <div className="flex flex-col gap-10">
+        <ReportView
+          sessionId={session.id}
+          projectName={preset?.name ?? ""}
+          callGoal={preset?.callGoal ?? ""}
+          report={JSON.parse(session.report) as StoredReport}
+        />
+        <CostSection cost={cost} />
+      </div>
     );
   }
 
@@ -36,7 +43,12 @@ async function Loaded({ params }: { params: Promise<{ id: string }> }) {
     );
   }
 
-  return <GenerateReport sessionId={session.id} />;
+  return (
+    <div className="flex flex-col gap-10">
+      <GenerateReport sessionId={session.id} />
+      <CostSection cost={cost} />
+    </div>
+  );
 }
 
 export default function ReportPage({ params }: { params: Promise<{ id: string }> }) {

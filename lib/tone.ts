@@ -1,5 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { z } from "zod";
+import { recordCost } from "@/lib/costStore";
+import { geminiCostUsd } from "@/lib/prices";
 
 export const toneSchema = z.object({
   energy: z.number().describe("0-10: vocal energy and liveliness"),
@@ -26,7 +28,7 @@ The trainee is an Indian English speaker calling business owners abroad, and wor
 Judge the VOICE, not the sales content: energy, confidence, warmth, enthusiasm versus flatness, nervousness, rushing, trailing off, apologetic tone, sounding scripted, and how easy they are to follow on a phone line.
 Give 4 to 10 timestamped observations, a mix of strengths and issues, using seconds from the start of the recording. Be specific and honest.`;
 
-export async function analyzeTone(audio: Buffer): Promise<Tone> {
+export async function analyzeTone(audio: Buffer, sessionId: string): Promise<Tone> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   const ai = new GoogleGenAI({ apiKey: key });
@@ -39,6 +41,16 @@ export async function analyzeTone(audio: Buffer): Promise<Tone> {
         model,
         contents: [{ role: "user", parts: [{ inlineData: { mimeType: "audio/webm", data } }, { text: PROMPT }] }],
         config: { responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(toneSchema) },
+      });
+      // Saved before the answer is read: one we cannot use, and so retry on the next model, is still billed.
+      const servedBy = res.modelVersion ?? model;
+      recordCost(sessionId, {
+        part: "speech",
+        provider: "gemini",
+        model: servedBy,
+        usage: res.usageMetadata,
+        costUsd: geminiCostUsd(servedBy, res.usageMetadata) ?? geminiCostUsd(model, res.usageMetadata),
+        estimate: true,
       });
       return toneSchema.parse(JSON.parse(res.text ?? ""));
     } catch (err) {

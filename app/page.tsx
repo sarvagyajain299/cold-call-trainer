@@ -7,6 +7,9 @@ import { presets, sessions } from "@/db/schema";
 import type { StoredReport } from "@/lib/scoring";
 import { deleteCall, deleteProject } from "@/lib/actions";
 import ItemMenu from "@/components/ItemMenu";
+import { costsByCall } from "@/lib/costStore";
+import { totalLabel } from "@/lib/costs";
+import { CostRefresh } from "@/components/CostRefresh";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -67,8 +70,10 @@ async function RecentCalls() {
   const recent = db.select().from(sessions).where(ne(sessions.status, "setup")).orderBy(desc(sessions.createdAt)).limit(10).all();
 
   if (recent.length === 0) return <NoCallsYet />;
+  const costs = costsByCall(recent);
   return (
     <ul className="flex flex-col gap-2">
+      {[...costs.values()].some((c) => c.pending) && <CostRefresh />}
       {recent.map((s) => {
         const rating = s.report ? (JSON.parse(s.report) as StoredReport).analysis.overallRating : null;
         const href = s.status === "setup" || s.status === "live" ? `/call/${s.id}` : `/report/${s.id}`;
@@ -81,8 +86,9 @@ async function RecentCalls() {
             >
               <Link href={href} className="flex items-center justify-between gap-3 p-3 text-sm">
                 <span className="line-clamp-1">{s.profile}</span>
-                <span className="shrink-0 text-zinc-500">
+                <span className="shrink-0 text-right text-zinc-500">
                   {s.difficulty} · {label}
+                  <span className="block text-xs">{totalLabel(costs.get(s.id)!.total)}</span>
                 </span>
               </Link>
             </ItemMenu>

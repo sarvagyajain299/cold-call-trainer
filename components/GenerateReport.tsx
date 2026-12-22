@@ -24,6 +24,7 @@ export function GenerateReport({ sessionId }: { sessionId: string }) {
         if (res.ok) return router.refresh();
         const data = await res.json().catch(() => ({}));
         setError(data.error ?? "Could not score this call.");
+        router.refresh(); // a failed try can still cost money, so show the new total
       })
       .catch(() => setError("Could not reach the server."));
   }, [sessionId, router]);
