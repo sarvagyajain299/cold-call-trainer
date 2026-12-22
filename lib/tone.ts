@@ -20,6 +20,15 @@ export const toneSchema = z.object({
 
 export type Tone = z.infer<typeof toneSchema>;
 
+/** Why there are no tone notes, in words for the scorecard. */
+export function toneProblem(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  if (message.includes("GEMINI_API_KEY is not set")) return "There is no Gemini key set up.";
+  if (/API_KEY_INVALID|API key not valid|API key expired|PERMISSION_DENIED|UNAUTHENTICATED/i.test(message)) return "Google rejected the Gemini key.";
+  if (/RESOURCE_EXHAUSTED|"code":429/.test(message)) return "The Gemini key has reached its usage limit.";
+  return "Gemini could not analyse this recording.";
+}
+
 const MODELS = ["gemini-3.6-flash", "gemini-2.5-flash"];
 
 const PROMPT = `You are an expert voice and sales coach listening to a recording of a trainee making a practice cold call.

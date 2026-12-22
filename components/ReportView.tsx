@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import type { StoredReport } from "@/lib/scoring";
 import { redoCall } from "@/lib/actions";
+import { wordsUnderstood } from "@/lib/speechMetrics";
 
 const OUTCOMES: Record<string, string> = {
   meeting_booked: "Meeting booked",
@@ -36,11 +37,23 @@ function bar10(n: number) {
   return "bg-red-500";
 }
 
-function Section({ title, children, hint }: { title: string; children: ReactNode; hint?: string }) {
+/** Says whether a number was measured or is the coach's judgement. */
+function Basis({ measured = false }: { measured?: boolean }) {
+  return (
+    <span className="inline-block rounded-xl border px-2 py-0.5 text-xs font-normal text-zinc-600 dark:text-zinc-400">
+      {measured ? "Measured" : "Coach's opinion"}
+    </span>
+  );
+}
+
+function Section({ title, children, hint, basis }: { title: string; children: ReactNode; hint?: string; basis?: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-lg font-semibold">{title}</h2>
+          {basis}
+        </div>
         {hint && <p className="text-sm text-zinc-500">{hint}</p>}
       </div>
       {children}
@@ -48,7 +61,7 @@ function Section({ title, children, hint }: { title: string; children: ReactNode
   );
 }
 
-function ScoreBar({ label, score, note }: { label: string; score: number; note?: string }) {
+function ScoreBar({ label, score, note }: { label: string; score: number; note?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between text-sm">
@@ -58,7 +71,16 @@ function ScoreBar({ label, score, note }: { label: string; score: number; note?:
       <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
         <div className={`h-1.5 rounded-full ${bar10(score)}`} style={{ width: `${score * 10}%` }} />
       </div>
-      {note && <p className="text-sm text-zinc-600 dark:text-zinc-400">{note}</p>}
+      {note && <div className="text-sm text-zinc-600 dark:text-zinc-400">{note}</div>}
+    </div>
+  );
+}
+
+function NotAnalysed({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      <span className="font-medium">{label}</span>
+      <span className="text-zinc-500">Not analysed</span>
     </div>
   );
 }
@@ -76,6 +98,7 @@ export function ReportView({
 }) {
   const audio = useRef<HTMLAudioElement>(null);
   const { analysis: a, meta, metrics } = report;
+  const understood = wordsUnderstood(metrics.speech);
 
   const seek = (secs: number) => {
     const el = audio.current;
@@ -107,11 +130,13 @@ export function ReportView({
         <div className="grid grid-cols-3 gap-3 text-center">
           <div className="rounded-lg border p-3">
             <p className={`text-3xl font-semibold tabular-nums ${tone10(a.overallRating)}`}>{a.overallRating}</p>
-            <p className="text-xs text-zinc-500">Rating out of 10</p>
+            <p className="mb-2 text-xs text-zinc-500">Rating out of 10</p>
+            <Basis />
           </div>
           <div className="rounded-lg border p-3">
             <p className={`text-3xl font-semibold tabular-nums ${tone10(a.conversionScore / 10)}`}>{a.conversionScore}%</p>
-            <p className="text-xs text-zinc-500">Chance of reaching the goal</p>
+            <p className="mb-2 text-xs text-zinc-500">Chance of reaching the goal</p>
+            <Basis />
           </div>
           <div className="rounded-lg border p-3">
             <p className="text-base font-semibold leading-tight">{OUTCOMES[a.outcome] ?? a.outcome}</p>
@@ -158,7 +183,7 @@ export function ReportView({
         </ol>
       </Section>
 
-      <Section title="Stage by stage">
+      <Section title="Stage by stage" basis={<Basis />}>
         <div className="flex flex-col gap-4">
           {a.stages.map((s) => (
             <ScoreBar key={s.stage} label={STAGES[s.stage] ?? s.stage} score={s.score} note={s.comment} />
@@ -189,7 +214,7 @@ export function ReportView({
       </Section>
 
       {a.objections.length > 0 && (
-        <Section title="How you handled objections">
+        <Section title="How you handled objections" basis={<Basis />}>
           <ul className="flex flex-col gap-3">
             {a.objections.map((o, i) => (
               <li key={i} className="rounded-lg border p-3 text-sm">
@@ -225,15 +250,34 @@ export function ReportView({
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {(
             [
-              ["Energy", a.voice.energy],
-              ["Confidence", a.voice.confidence],
-              ["Warmth", a.voice.warmth],
-              ["Clarity", a.voice.clarity],
+              // Older scorecards hold guesses here from calls nothing listened to, so check that something did.
+              ["Energy", metrics.tone && a.voice.energy],
+              ["Confidence", metrics.tone && a.voice.confidence],
+              ["Warmth", metrics.tone && a.voice.warmth],
             ] as const
-          ).map(([label, v]) => (
-            <ScoreBar key={label} label={label} score={v} />
-          ))}
+          ).map(([label, v]) => (v === null ? <NotAnalysed key={label} label={label} /> : <ScoreBar key={label} label={label} score={v} note={<Basis />} />))}
+          {understood === null ? (
+            <NotAnalysed label="Clarity" />
+          ) : (
+            <div className="flex flex-col gap-1">
+              <div className="flex items-baseline justify-between text-sm">
+                <span className="font-medium">Clarity</span>
+                <span className="tabular-nums">{understood}%</span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800">
+                <div className="h-1.5 rounded-full bg-foreground" style={{ width: `${understood}%` }} />
+              </div>
+              <p className="text-xs text-zinc-500">of your words understood</p>
+              <div><Basis measured /></div>
+            </div>
+          )}
         </div>
+        {!metrics.tone && (
+          <p className="rounded-lg border border-dashed p-3 text-sm text-zinc-600 dark:text-zinc-400">
+            <span className="font-medium">Your tone was not analysed.</span> {metrics.toneProblem ?? "Gemini did not listen to this recording."} The notes below
+            come from the measurements and your words, not from hearing your voice.
+          </p>
+        )}
         <p className="text-sm">{a.voice.summary}</p>
         {a.voice.issues.length > 0 && (
           <ul className="flex flex-col gap-2 text-sm">
@@ -243,10 +287,10 @@ export function ReportView({
           </ul>
         )}
         <dl className="grid grid-cols-2 gap-x-6 gap-y-1 rounded-lg border p-3 text-sm sm:grid-cols-3">
+          <div className="col-span-full mb-1"><Basis measured /></div>
           {metrics.speech && (
             <>
               <div><dt className="text-xs text-zinc-500">Pace</dt><dd>{metrics.speech.wpm} words/min</dd></div>
-              <div><dt className="text-xs text-zinc-500">Words understood clearly</dt><dd>{Math.round((1 - metrics.speech.lowConfidenceShare) * 100)}%</dd></div>
               <div><dt className="text-xs text-zinc-500">Fillers (um, uh)</dt><dd>{metrics.speech.fillerCount}</dd></div>
               <div><dt className="text-xs text-zinc-500">Longest stretch without a break</dt><dd>{metrics.speech.longestRunSecs}s</dd></div>
             </>
@@ -262,7 +306,7 @@ export function ReportView({
         </dl>
       </Section>
 
-      <Section title="Fit for your audience">
+      <Section title="Fit for your audience" basis={<Basis />}>
         <ScoreBar label="Cultural fit" score={a.culturalFit.score} />
         <ul className="list-disc pl-5 text-sm">
           {a.culturalFit.notes.map((n, i) => <li key={i}>{n}</li>)}

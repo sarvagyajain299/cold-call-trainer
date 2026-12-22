@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { cleanTurn, toTurns, formatTranscript } from "./transcript";
-import { summarizeSpeech, windowSpeech, type DgWord } from "./speechMetrics";
+import { summarizeSpeech, windowSpeech, wordsUnderstood, type DgWord } from "./speechMetrics";
 import { summarizeVoice, type VoiceSample } from "./voiceMetrics";
-import { quoteAppears, keepVerified } from "./reportVerify";
+import { quoteAppears, keepVerified, flagInventedQuotes } from "./reportVerify";
 
 describe("transcript cleaning", () => {
   it("strips voice tags into cues and keeps the words", () => {
@@ -36,12 +36,25 @@ describe("speech metrics", () => {
     expect(s.fillerCount).toBe(1);
     expect(s.longPauses).toEqual([{ at: 1.7, secs: 2.3 }]);
     expect(s.lowConfidenceWords.map((w) => w.word)).toEqual(["is", "websites"]);
-    expect(s.clarityScore).toBeLessThan(90);
+    expect(wordsUnderstood(s)).toBe(71);
   });
 
   it("scores clean speech as clear", () => {
     const clean = Array.from({ length: 40 }, (_, i) => word(`word${i}`, i * 0.35, 0.98));
-    expect(summarizeSpeech(clean).clarityScore).toBeGreaterThan(95);
+    expect(wordsUnderstood(summarizeSpeech(clean))).toBe(100);
+  });
+
+  it("does not count the prospect talking as the trainee's pause", () => {
+    const words = [word("hi", 0), word("so", 5), word("well", 9)];
+    expect(summarizeSpeech(words, [1]).longPauses).toEqual([{ at: 5.3, secs: 3.7 }]);
+    // Stamped just before the trainee's last word ended: still the prospect's turn.
+    expect(summarizeSpeech(words, [0.1, 5.1]).longPauses).toEqual([]);
+    expect(summarizeSpeech(words, [20]).longPauses).toHaveLength(2);
+  });
+
+  it("has no clarity figure when there was no speech", () => {
+    expect(wordsUnderstood(null)).toBeNull();
+    expect(wordsUnderstood(summarizeSpeech([]))).toBeNull();
   });
 
   it("returns zeros for no words and windows by start time", () => {
@@ -124,5 +137,25 @@ describe("quote verification", () => {
     );
     expect(kept).toHaveLength(1);
     expect(dropped).toBe(1);
+  });
+});
+
+describe("quotes inside the coach's own sentences", () => {
+  const sources = ["Who are you with? I don't have time for games.", "he may be misheard me"];
+
+  it("leaves real words alone, including single words, cut quotes and curly quotes", () => {
+    const wins = ['He said "I don’t have time for games".', "A “games” remark.", 'You wrote "he may be misheard me".', 'He asked "who are ... with?"'];
+    expect(flagInventedQuotes({ wins }, sources)).toEqual({ wins });
+  });
+
+  it("marks words nobody said, anywhere in the report, and never matches part of a word", () => {
+    expect(flagInventedQuotes({ stages: [{ score: 3, comment: 'He said "call me Monday" and "game".' }] }, sources)).toEqual({
+      stages: [{ score: 3, comment: 'He said "call me Monday" (not in the transcript) and "game" (not in the transcript).' }],
+    });
+  });
+
+  it("does not check suggested lines or single quotes", () => {
+    const report = { betterLine: 'Say "good luck today"', topFixes: [{ fix: "Say 'I build websites' first", howToPractice: 'Repeat "I build websites"' }] };
+    expect(flagInventedQuotes(report, sources)).toEqual(report);
   });
 });

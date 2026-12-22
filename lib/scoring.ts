@@ -6,7 +6,7 @@ import { presets, sessions } from "@/db/schema";
 import type { Persona } from "@/lib/persona";
 import { fetchTranscript, type Turn } from "@/lib/transcript";
 import { transcribeWords } from "@/lib/deepgram";
-import { analyzeTone, type Tone } from "@/lib/tone";
+import { analyzeTone, toneProblem, type Tone } from "@/lib/tone";
 import { summarizeSpeech, windowSpeech, type DgWord, type SpeechSummary } from "@/lib/speechMetrics";
 import { summarizeVoice, type VoiceSample, type VoiceSummary } from "@/lib/voiceMetrics";
 import { recordVoiceBilling } from "@/lib/costStore";
@@ -33,6 +33,8 @@ export type StoredReport = {
     speech: SpeechSummary | null;
     voice: VoiceSummary | null;
     tone: Tone | null;
+    /** Why tone is null. Missing on scorecards made before this was saved. */
+    toneProblem?: string | null;
   };
 };
 
@@ -90,12 +92,19 @@ async function buildAndSave(sessionId: string): Promise<void> {
   }
 
   // Slow, independent jobs run together. A failure in one only removes that section.
+  let toneMissing: string | null = audio ? null : "There was no recording to listen to.";
+  const listen = (recording: Buffer) =>
+    analyzeTone(recording, session.id).catch((err) => {
+      toneMissing = toneProblem(err);
+      throw err;
+    });
   const [words, tone] = await Promise.all([
     audio ? settled("speech analysis", transcribeWords(audio, session.id)) : Promise.resolve(null),
-    audio ? settled("tone analysis", analyzeTone(audio, session.id)) : Promise.resolve(null),
+    audio ? settled("tone analysis", listen(audio)) : Promise.resolve(null),
   ]);
 
-  const speech = words && words.length ? summarizeSpeech(words) : null;
+  const prospectTurns = transcript.turns.filter((t) => t.role === "prospect").map((t) => t.t);
+  const speech = words && words.length ? summarizeSpeech(words, prospectTurns) : null;
   const voice = voiceFile ? summarizeVoice((JSON.parse(voiceFile.toString()) as { samples: VoiceSample[] }).samples) : null;
 
   // Per-turn pace and clarity, so the coach can point at the exact moments someone was hard to follow.
@@ -122,7 +131,10 @@ async function buildAndSave(sessionId: string): Promise<void> {
     tone,
     perTurn,
   });
-  const { analysis, droppedQuotes } = verifyAnalysis(raw, transcript.turns);
+  const { analysis, droppedQuotes } = verifyAnalysis(raw, transcript.turns, [
+    session.selfReview ?? "",
+    ...(speech?.lowConfidenceWords.map((w) => w.word) ?? []),
+  ]);
 
   const traineeWords = wordCount(transcript.turns, "trainee");
   const prospectWords = wordCount(transcript.turns, "prospect");
@@ -142,7 +154,7 @@ async function buildAndSave(sessionId: string): Promise<void> {
       prospectWords,
       traineeWordShare: traineeWords + prospectWords ? Math.round((traineeWords / (traineeWords + prospectWords)) * 100) / 100 : 0,
     },
-    metrics: { speech, voice, tone },
+    metrics: { speech, voice, tone, toneProblem: toneMissing },
   };
 
   db.update(sessions).set({ report: JSON.stringify(report), status: "done" }).where(eq(sessions.id, sessionId)).run();

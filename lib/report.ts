@@ -2,10 +2,10 @@ import { z } from "zod";
 import { askClaude } from "@/lib/askClaude";
 import { RUBRIC, SCORING_GUIDE } from "@/lib/rubric";
 import { formatTranscript, type Turn } from "@/lib/transcript";
-import { keepVerified } from "@/lib/reportVerify";
+import { flagInventedQuotes, keepVerified } from "@/lib/reportVerify";
 import type { Preset } from "@/db/schema";
 import type { Persona } from "@/lib/persona";
-import type { SpeechSummary } from "@/lib/speechMetrics";
+import { wordsUnderstood, type SpeechSummary } from "@/lib/speechMetrics";
 import type { VoiceSummary } from "@/lib/voiceMetrics";
 import type { Tone } from "@/lib/tone";
 
@@ -89,7 +89,6 @@ export const evidenceSchema = z.object({
     energy: z.number().describe("0-10"),
     confidence: z.number().describe("0-10"),
     warmth: z.number().describe("0-10"),
-    clarity: z.number().describe("0-10"),
     summary: z.string().describe("Blend the measurements and the listener's notes into plain coaching about the voice"),
     issues: z.array(z.object({ timeSecs: z.number(), note: z.string() })),
   }),
@@ -102,11 +101,26 @@ export const evidenceSchema = z.object({
   }),
 });
 
+// Energy, confidence and warmth can only be judged by hearing the voice. When nothing heard it, they are not asked for.
+export const unheardEvidenceSchema = evidenceSchema.extend({
+  voice: evidenceSchema.shape.voice.omit({ energy: true, confidence: true, warmth: true }).extend({
+    summary: z.string().describe("Plain coaching based only on the measurements. Do not say how the voice sounded"),
+  }),
+});
+
+type HeardEvidence = z.infer<typeof evidenceSchema>;
+type HeardVoice = HeardEvidence["voice"];
+
 export type Verdict = z.infer<typeof verdictSchema>;
-export type Evidence = z.infer<typeof evidenceSchema>;
+/** A null voice score means it was not analysed, never a guess. */
+export type Evidence = Omit<HeardEvidence, "voice"> & {
+  voice: Omit<HeardVoice, "energy" | "confidence" | "warmth"> & Record<"energy" | "confidence" | "warmth", number | null>;
+};
 export type Analysis = Verdict & Evidence;
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n * 10) / 10));
+
+const clamp10 = (n: number | null) => (n === null ? null : clamp(n, 0, 10));
 
 export function clampScores(a: Analysis): Analysis {
   return {
@@ -119,28 +133,35 @@ export function clampScores(a: Analysis): Analysis {
     objections: a.objections.map((o) => ({ ...o, score: clamp(o.score, 0, 10) })),
     voice: {
       ...a.voice,
-      energy: clamp(a.voice.energy, 0, 10),
-      confidence: clamp(a.voice.confidence, 0, 10),
-      warmth: clamp(a.voice.warmth, 0, 10),
-      clarity: clamp(a.voice.clarity, 0, 10),
+      energy: clamp10(a.voice.energy),
+      confidence: clamp10(a.voice.confidence),
+      warmth: clamp10(a.voice.warmth),
     },
     culturalFit: { ...a.culturalFit, score: clamp(a.culturalFit.score, 0, 10) },
   };
 }
 
-/** Drop any quoted evidence that does not appear in the transcript, so the coach cannot invent words. */
-export function verifyAnalysis(a: Analysis, turns: Turn[]): { analysis: Analysis; droppedQuotes: number } {
+/**
+ * Drop any quoted evidence that does not appear in the transcript, and mark invented quotes in the coach's own sentences.
+ * `alsoQuotable` is other text the coach may quote, such as the trainee's own review.
+ */
+export function verifyAnalysis(a: Analysis, turns: Turn[], alsoQuotable: string[] = []): { analysis: Analysis; droppedQuotes: number } {
   const moments = keepVerified(a.moments, turns);
   const objections = keepVerified(a.objections, turns, "prospect");
   const signals = keepVerified(a.missedSignals, turns, "prospect");
   return {
-    analysis: { ...a, moments: moments.kept, objections: objections.kept, missedSignals: signals.kept },
+    analysis: flagInventedQuotes({ ...a, moments: moments.kept, objections: objections.kept, missedSignals: signals.kept }, [
+      ...turns.map((t) => t.text),
+      ...alsoQuotable,
+    ]),
     droppedQuotes: moments.dropped + objections.dropped + signals.dropped,
   };
 }
 
 const SYSTEM = `You are a world-class cold-call coach reviewing a practice call. The trainee is an Indian professional based in Dubai who is new to cold calling and is practising on AI prospects in the US, UK, Australia, Europe and the Gulf. They worry that they mumble and that people ask them to repeat themselves.
 Coach honestly and specifically, like the best human trainer: name what worked first, then what to fix, and always say what to do instead. Use the rubric. Every quote you give must be copied exactly from the transcript. Refer to times in seconds from the start of the call.
+In your own sentences, put words that were really said on the call (or written in the trainee's own review) in "double quotes", copied exactly. Put lines you suggest, examples and anything else in 'single quotes'. Double-quoted words are checked against the transcript.
+Report measurements exactly as they are given, with the same meaning. Never turn one into a different number.
 
 RUBRIC
 ${RUBRIC}
@@ -167,14 +188,14 @@ function buildContext(input: ReportInput): string {
 
   const measurements = [
     input.speech
-      ? `SPEECH (from the recording, Deepgram): ${input.speech.wpm} words per minute while speaking; ${input.speech.fillerCount} fillers (${input.speech.fillersPerMin}/min); clarity score ${input.speech.clarityScore}/100 (average word confidence ${input.speech.avgConfidence}, ${Math.round(input.speech.lowConfidenceShare * 100)}% of words low-confidence, i.e. hard to understand); longest unbroken run ${input.speech.longestRunSecs}s; ${input.speech.longPauses.length} long pauses. Hardest-to-recognise words: ${input.speech.lowConfidenceWords.map((w) => `"${w.word}"@${w.at}s`).join(", ") || "none"}.`
+      ? `SPEECH (from the recording, Deepgram): ${input.speech.wpm} words per minute while speaking; ${input.speech.fillerCount} fillers (${input.speech.fillersPerMin}/min); ${wordsUnderstood(input.speech) ?? 0}% of words understood clearly by speech recognition; longest unbroken run ${input.speech.longestRunSecs}s; ${input.speech.longPauses.length} long pauses by the trainee (silences while the prospect was talking are not counted). Hardest-to-recognise words: ${input.speech.lowConfidenceWords.map((w) => `"${w.word}"@${w.at}s`).join(", ") || "none"}.`
       : "SPEECH: not available.",
     input.voice
       ? `VOICE SIGNAL (from the microphone): pitch variation ${input.voice.pitchVariationSemitones} semitones (lively speech is about 3 or more; flat is under 1.5); monotone score ${input.voice.monotoneScore}/100 (higher is flatter); dynamic range ${input.voice.dynamicRangeDb} dB; ${Math.round(input.voice.trailingOffShare * 100)}% of ${input.voice.sentences} sentences trail off at the end; ${Math.round(input.voice.risingEndShare * 100)}% end on a rising pitch (sounds unsure). Energy by 15s block: ${input.voice.timeline.map((b) => `${b.startSecs}s:${b.avgDb}dB`).join(", ")}.`
       : "VOICE SIGNAL: not available.",
     input.tone
       ? `LISTENER'S NOTES (an AI that heard the recording): energy ${input.tone.energy}/10, confidence ${input.tone.confidence}/10, warmth ${input.tone.warmth}/10, easy to follow ${input.tone.easyToFollow}/10. ${input.tone.summary} Moments: ${input.tone.observations.map((o) => `${o.timeSecs}s ${o.kind}: ${o.note}`).join("; ")}.`
-      : "LISTENER'S NOTES: not available.",
+      : "LISTENER'S NOTES: not available. Nobody heard this recording. Do not score, guess or describe how the trainee sounded (energy, confidence, warmth, nervousness, tone of voice) anywhere in your answer. About the voice, report only what is measured above, and the words themselves.",
   ].join("\n");
 
   return `# What the trainee sells
@@ -219,6 +240,8 @@ function ask<S extends z.ZodType>(sessionId: string, schema: S, context: string,
 export async function analyzeCall(input: ReportInput): Promise<Analysis> {
   const context = buildContext(input);
 
+  const heard = input.tone !== null;
+
   const [verdict, evidence] = await Promise.all([
     ask(
       input.sessionId,
@@ -228,11 +251,19 @@ export async function analyzeCall(input: ReportInput): Promise<Analysis> {
     ),
     ask(
       input.sessionId,
-      evidenceSchema,
+      heard ? evidenceSchema : unheardEvidenceSchema,
       context,
-      "Give the evidence: the most instructive moments (each with an exact quote), every objection and how it was handled, any buying signals that were missed, the voice assessment (blend the measurements and the listener's notes), and the reveal of who the prospect really was and how they felt. Quotes must be copied exactly from the transcript.",
+      "Give the evidence: the most instructive moments (each with an exact quote), every objection and how it was handled, any buying signals that were missed, the voice assessment " +
+        (heard ? "(blend the measurements and the listener's notes)" : "(from the measurements only)") +
+        ", and the reveal of who the prospect really was and how they felt. Quotes must be copied exactly from the transcript.",
     ),
   ]);
 
-  return clampScores({ ...verdict, ...evidence });
+  const voice = {
+    energy: null,
+    confidence: null,
+    warmth: null,
+    ...evidence.voice,
+  };
+  return clampScores({ ...verdict, ...evidence, voice });
 }
